@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="vi">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Demo Solidity</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101827;color:#e5edf8;font:16px system-ui,sans-serif}main{max-width:900px;margin:35px auto;padding:0 20px}h1{margin-bottom:4px}p{color:#a9bbd2}section{background:#1b293d;border:1px solid #334760;border-radius:14px;padding:20px;margin:16px 0}h2{font-size:20px;margin-top:0}label{display:block;margin:10px 0 5px}input,select,button{font:inherit;border-radius:8px;padding:10px;border:1px solid #536780;background:#101827;color:inherit}input{width:100%}button{background:#2563eb;border:0;cursor:pointer;margin:10px 0}button:disabled{opacity:.5;cursor:wait}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.result{color:#7dd3fc;font-size:30px;font-weight:700}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#a7f3d0}small{color:#a9bbd2;overflow-wrap:anywhere}.tweet{padding:8px;border-bottom:1px solid #334760;overflow-wrap:anywhere}@media(max-width:650px){.grid{grid-template-columns:1fr}}
+
+main{max-width:1440px}
+.workspace{display:grid;grid-template-columns:minmax(340px,1fr) minmax(320px,1fr);gap:24px;align-items:start}
+.controls,.monitor{min-width:0}
+.monitor{position:sticky;top:16px}
+.controls section:first-child,.monitor section:first-child{margin-top:0}
+.monitor .grid{gap:12px}
+#log{max-height:280px;overflow:auto}
+@media(max-width:850px){.workspace{grid-template-columns:1fr;gap:0}.monitor{position:static}}
+</style>
+<main>
+<h1>Solidity · Demo tương tác</h1>
+<p>Gọi hợp đồng trong Exercises trên blockchain Ganache cục bộ.</p>
+<div class="workspace">
+<div class="controls">
+<section>
+<h2>Bài 4 · Calculator</h2>
+<label for="op">Phép toán</label>
+<select id="op"><option value="add">Cộng</option><option value="subtract">Trừ</option><option value="multiply">Nhân</option></select>
+<label for="amount">Số nhập</label><input id="amount" type="number" min="0" step="1" value="10">
+<button onclick="run('calc',{operation:el('op').value,amount:el('amount').value})">Gọi hàm</button>
+<label>Kết quả đang lưu</label><div class="result" id="result">…</div>
+</section>
+<section>
+<h2>Bài 28 · Twitter</h2>
+<label for="wallet">Ví thực hiện</label><select id="wallet"><option value="0">Ví A</option><option value="1">Ví B</option></select>
+<small id="address"></small>
+<label for="name">Tên hiển thị</label><input id="name" placeholder="Nhập tên hiển thị">
+<label for="bio">Tiểu sử</label><input id="bio" placeholder="Nhập tiểu sử">
+<button onclick="run('profile',{name:el('name').value,bio:el('bio').value})">Tạo / cập nhật hồ sơ</button>
+<label for="content">Nội dung tweet</label><input id="content" value="Xin chào blockchain">
+<button onclick="run('tweet',{content:el('content').value})">Đăng tweet</button>
+<label for="id">ID tweet của ví còn lại</label><input id="id" type="number" min="0" value="0">
+<button onclick="run('like',{id:el('id').value})">Thích tweet</button>
+<button onclick="run('unlike',{id:el('id').value})">Bỏ thích</button>
+<label for="reply">Nội dung trả lời tweet của ví còn lại</label><input id="reply" value="Cảm ơn bạn!">
+<small id="replyTarget">Đang trả lời tweet của ví còn lại.</small>
+<button onclick="sendReply()">Gửi Reply</button>
+<button id="cancelTarget" hidden onclick="clearTarget()">Hủy chọn phản hồi</button>
+</section>
+</div>
+<aside class="monitor" aria-label="Kết quả demo">
+<section><h2>Trạng thái Twitter</h2><div class="grid"><div><h3>Ví A</h3><div id="profile0"></div><div id="tweets0"></div></div><div><h3>Ví B</h3><div id="profile1"></div><div id="tweets1"></div></div></div></section>
+<section><h2>Phản hồi giao dịch</h2><pre id="log" aria-live="polite">Đang kết nối…</pre></section>
+</aside>
+</div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+let selectedReply = null;
+function clearTarget(){
+ selectedReply=null;
+ el('replyTarget').textContent='Đang trả lời tweet của ví còn lại.';
+ el('cancelTarget').hidden=true;
+}
+function selectReply(walletIndex,tweetId,reply){
+ selectedReply={targetWallet:walletIndex,id:tweetId,parentId:reply.index};
+ const authorIndex=last.wallets.findIndex(w=>w.toLowerCase()===reply.author.toLowerCase());
+ if(authorIndex>=0) el('wallet').value=String(1-authorIndex);
+ render(last);
+ syncProfileInputs(last);
+ el('replyTarget').textContent='Đang trả lời phản hồi #'+reply.index+': '+reply.content;
+ el('cancelTarget').hidden=false;
+ el('reply').focus();
+}
+async function sendReply(){
+ const content=el('reply').value;
+ if(selectedReply) await run('replyNested',{...selectedReply,content});
+ else await run('reply',{id:el('id').value,content});
+}
+function render(s){
+ el('result').textContent=s.result;
+ el('address').textContent=s.wallets[Number(el('wallet').value)];
+ for(let i=0;i<2;i++){
+  el('profile'+i).textContent=s.profiles[i].name ? s.profiles[i].name+' · '+s.profiles[i].bio : 'Chưa đăng ký';
+  const target=el('tweets'+i);target.replaceChildren();
+  for(const t of s.tweets[i]){const row=document.createElement('div');row.className='tweet';row.textContent='#'+t.id+' '+t.content+' · Likes: '+t.likes;target.append(row);
+   for(const r of t.replies){const reply=document.createElement('div');reply.className='tweet';reply.textContent='↳ '+(r.isNested ? '[trả lời #'+r.parentId+'] ' : '')+r.content+' · '+r.author.slice(0,8);
+    const button=document.createElement('button');button.textContent='Trả lời dòng này';
+    button.onclick=()=>selectReply(i,t.id,r);reply.append(document.createElement('br'),button);target.append(reply);}
+  }
+ }
+}
+function syncProfileInputs(s){
+ const profile=s.profiles[Number(el('wallet').value)];
+ el('name').value=profile.name || '';
+ el('bio').value=profile.bio || '';
+}
+let last;
+el('wallet').onchange=()=>{if(last){render(last);syncProfileInputs(last);}};
+async function run(action,data={}){
+ const actingWallet=Number(el('wallet').value);
+ const buttons=[...document.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
+ try{
+  const response=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,wallet:Number(el('wallet').value),...data})});
+  const s=await response.json();
+  if(s.version!==2) throw Error('Máy chủ demo đang dùng phiên bản cũ. Nhấn Ctrl+C trong PowerShell, chạy lại npm.cmd run demo:web rồi Ctrl+F5.');
+  if(!response.ok)throw Error(s.error);
+  const firstLoad=!last;
+  last=s;render(s);
+  if(firstLoad || (action==='profile' && actingWallet===Number(el('wallet').value))) syncProfileInputs(s);
+  if(action==='replyNested') clearTarget();
+  el('log').textContent=s.block ? 'Thành công · '+action+' · Block '+s.block+'\nKết quả Calculator: '+s.result : 'Đã kết nối blockchain.';
+ }catch(e){el('log').textContent='Thông báo demo\n'+e.message;}
+ finally{buttons.forEach(b=>b.disabled=false);}
+}
+run('state');
+</script>
+</html>
+

@@ -1,0 +1,11 @@
+{
+  "name": "bt-simple-bank",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": { "test": "node --test test/simple-bank.test.cjs" },
+  "devDependencies": {
+    "ethers": "6.18.0",
+    "ganache": "7.9.2",
+    "solc": "0.8.24"
+  }
+}
