@@ -2,317 +2,759 @@
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Twitter · Demo Blockchain</title>
+<title>Switter · Web3 Social Demo</title>
 <style>
 :root{
-  --bg:#0b1120;
-  --surface:#121b2e;
-  --surface-2:#18233a;
-  --surface-hover:#1e2c47;
-  --border:#23324d;
-  --border-strong:#314669;
-  --text:#eaf1fb;
-  --text-2:#9eb1cc;
-  --text-3:#6f84a3;
-  --accent:#1d9bf0;
-  --accent-hover:#1a8cd8;
-  --accent-soft:rgba(29,155,240,.14);
-  --like:#f43f5e;
-  --like-soft:rgba(244,63,94,.14);
-  --ok:#22c55e;
-  --ok-soft:rgba(34,197,94,.14);
-  --warn:#f59e0b;
-  --warn-soft:rgba(245,158,11,.13);
-  --wallet-a:#38bdf8;
-  --wallet-b:#a78bfa;
+  --bg:#000000;
+  --surface:#000000;
+  --surface-2:#16181c;
+  --surface-hover:#1d1f23;
+  --border:#2f3336;
+  --border-strong:#536471;
+  --text:#e7e9ea;
+  --text-2:#71767b;
+  --text-3:#71767b;
+  --accent:#eff3f4;
+  --accent-solid:#eff3f4;
+  --accent-hover:#d7dbdc;
+  --accent-soft:rgba(239,243,244,.1);
+  --like:#f91880;
+  --like-soft:rgba(249,248,248,.08);
+  --ok:#00ba7c;
+  --ok-soft:rgba(0,186,124,.12);
+  --warn:#ffd400;
+  --warn-soft:rgba(255,212,0,.1);
+  --err:#f4212e;
   --radius:16px;
+  --shadow:0 12px 36px rgba(0,0,0,.65);
 }
 *{box-sizing:border-box}
-html,body{margin:0;padding:0;background:radial-gradient(1200px 500px at 15% -10%,rgba(29,155,240,.12),transparent 60%),radial-gradient(900px 420px at 90% 0%,rgba(167,139,250,.1),transparent 55%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+html,body{
+  margin:0;padding:0;min-height:100vh;color:var(--text);
+  font:14.5px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  background:#000000;
+}
 button,input,textarea{font:inherit;color:inherit}
+[hidden]{display:none !important}
 
-/* Top bar */
-.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:rgba(11,17,32,.82);border-bottom:1px solid var(--border)}
-.topbar-inner{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
-.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#1d9bf0,#3b82f6);color:#fff;flex-shrink:0;box-shadow:0 4px 16px rgba(29,155,240,.3)}
-.brand-text{display:flex;flex-direction:column;line-height:1.15}
-.brand-title{font-weight:700;font-size:16px;letter-spacing:-.01em}
-.brand-sub{font-size:12px;color:var(--text-3)}
-.net-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;color:var(--text-2);white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(34,197,94,.2)}
-.dot.loading{background:var(--warn);box-shadow:0 0 0 3px rgba(245,158,11,.2)}
-.dot.err{background:var(--like);box-shadow:0 0 0 3px rgba(244,63,94,.2)}
+/* Views */
+.view{display:none;animation:fadeUp .2s ease}
+.view.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 
-/* Layout */
-.layout{max-width:1180px;margin:22px auto 48px;padding:0 20px;display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;align-items:start}
-.sidebar{display:flex;flex-direction:column;gap:16px;position:sticky;top:76px}
-.main-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+/* Common */
+.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+.brand-mark{
+  width:38px;height:38px;border-radius:10px;display:grid;place-items:center;
+  background:#000;border:1px solid var(--border);color:#e7e9ea;flex-shrink:0;
+}
+.brand-mark.sm{width:34px;height:34px;border-radius:10px}
 
-/* Cards */
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:0 8px 28px rgba(0,0,0,.18);transition:border-color .2s,box-shadow .2s}
-.card.attention{border-color:var(--warn);box-shadow:0 0 0 3px rgba(245,158,11,.22),0 8px 28px rgba(0,0,0,.18)}
-.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
-.card-title{font-size:15px;font-weight:700;margin:0;letter-spacing:-.01em}
-.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid transparent}
-.badge.ok{background:var(--ok-soft);color:#86efac;border-color:rgba(34,197,94,.25)}
-.badge.warn{background:var(--warn-soft);color:#fcd34d;border-color:rgba(245,158,11,.25)}
-.badge.info{background:var(--accent-soft);color:#7dd3fc;border-color:rgba(29,155,240,.25)}
+.pill{
+  display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;
+  background:var(--surface-2);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text);
+}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(0,186,124,.2)}
+.dot.loading{background:var(--warn);box-shadow:0 0 0 3px rgba(255,212,0,.2)}
+.dot.err{background:var(--err);box-shadow:0 0 0 3px rgba(244,33,46,.22)}
 
-/* Wallet switcher */
-.wallet-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
-.wallet-btn{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);cursor:pointer;text-align:left;transition:all .15s;min-width:0}
-.wallet-btn:hover:not(:disabled){background:var(--surface-hover);border-color:var(--border-strong)}
-.wallet-btn.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px rgba(29,155,240,.25)}
-.wallet-btn-info{display:flex;flex-direction:column;min-width:0}
-.wallet-btn-name{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.wallet-btn-sub{font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid var(--border);white-space:nowrap}
+.badge.ok{background:rgba(239,243,244,.1);color:#e7e9ea;border-color:#3e4144}
+.badge.warn{background:#16181c;color:#b0b6bc;border-color:#3e4144}
+.badge.info{background:#eff3f4;color:#0f1419;border-color:#eff3f4}
 
-/* Avatars */
-.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#08111f;flex-shrink:0;user-select:none}
-.avatar.sm{width:30px;height:30px;font-size:12px}
-.avatar.lg{width:46px;height:46px;font-size:17px}
-.avatar.a{background:linear-gradient(135deg,#38bdf8,#0ea5e9)}
-.avatar.b{background:linear-gradient(135deg,#c4b5fd,#8b5cf6)}
+.avatar{
+  width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  font-weight:800;font-size:16px;flex-shrink:0;user-select:none;
+}
+.avatar.xs{width:28px;height:28px;font-size:12px}
+.avatar.sm{width:34px;height:34px;font-size:13.5px}
+.avatar.lg{width:54px;height:54px;font-size:21px}
+.avatar.a{background:#eff3f4;color:#0f1419}
+.avatar.b{background:#202327;color:#e7e9ea;border:1.5px solid #536471}
 
-/* Profile summary */
-.addr-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:7px 10px;margin-bottom:12px}
-.addr-text{font:12px/1.3 ui-monospace,Consolas,monospace;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
-.stat{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
-.stat-val{font-size:18px;font-weight:700;line-height:1.15}
-.stat-lbl{font-size:11.5px;color:var(--text-3);margin-top:2px}
-
-/* Form fields */
-.field{margin-bottom:10px}
-.field label{display:block;font-size:12.5px;font-weight:500;color:var(--text-2);margin-bottom:5px}
-input[type="text"],input:not([type]),textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--text);transition:border-color .15s,box-shadow .15s}
-input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,155,240,.18)}
-textarea{resize:vertical;min-height:82px;line-height:1.45}
-.inline-reply-box textarea{min-height:58px}
-
-/* Buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn-primary{background:var(--accent);color:#fff}
-.btn-primary:hover:not(:disabled){background:var(--accent-hover)}
-.btn-secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
-.btn-secondary:hover:not(:disabled){background:var(--surface-hover);border-color:var(--border-strong)}
-.btn-ghost{background:transparent;color:var(--text-2);padding:5px 9px;border-radius:8px;font-size:12.5px;font-weight:500}
-.btn-ghost:hover:not(:disabled){background:var(--surface-hover);color:var(--text)}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  border:0;border-radius:999px;padding:9px 18px;font-size:13.5px;font-weight:700;
+  cursor:pointer;transition:background .15s,border-color .15s,color .15s;white-space:nowrap;
+}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn-primary{background:#eff3f4;color:#0f1419}
+.btn-primary:hover:not(:disabled){background:#d7dbdc}
+.btn-secondary{background:transparent;color:#eff3f4;border:1px solid #536471}
+.btn-secondary:hover:not(:disabled){background:rgba(239,243,244,.1);border-color:#eff3f4}
+.btn-ghost{background:transparent;color:var(--text-2);padding:6px 10px;border-radius:999px;font-size:13px;font-weight:600}
+.btn-ghost:hover:not(:disabled){background:rgba(239,243,244,.1);color:var(--text)}
+.btn-sm{padding:6px 14px;font-size:12.5px}
+.btn-lg{padding:11px 22px;font-size:14.5px}
 .btn-full{width:100%}
-.btn-sm{padding:6px 12px;font-size:12.5px}
 
-/* Composer */
-.composer-wrap{display:flex;gap:12px;align-items:flex-start}
-.composer-body{flex:1;min-width:0}
-.composer-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}
-.byte-info{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-3)}
-.byte-info.over{color:#fda4af;font-weight:600}
-.byte-ring{width:18px;height:18px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--pct,0)*1%),var(--border) 0);position:relative;flex-shrink:0}
-.byte-ring::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--surface)}
-.byte-ring.warn{background:conic-gradient(var(--warn) calc(var(--pct,0)*1%),var(--border) 0)}
-.byte-ring.over{background:conic-gradient(var(--like) 100%,var(--border) 0)}
-.notice{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:10px;background:var(--warn-soft);border:1px solid rgba(245,158,11,.28);color:#fde68a;font-size:13px;margin-bottom:12px}
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12.5px;font-weight:600;color:var(--text-2);margin-bottom:6px}
+input[type="text"],input:not([type]),textarea{
+  width:100%;background:#000;border:1px solid var(--border);border-radius:10px;
+  padding:11px 13px;color:var(--text);transition:border-color .15s;
+}
+input:focus,textarea:focus{outline:none;border-color:#eff3f4}
+textarea{resize:vertical;min-height:110px;line-height:1.5}
 
-/* Feed header & tabs */
-.feed-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 2px}
-.tabs{display:inline-flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px}
-.tab{border:0;background:transparent;color:var(--text-2);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
-.tab:hover{color:var(--text)}
-.tab.active{background:var(--accent-soft);color:#7dd3fc}
+/* Onboarding Stepper */
+.onboard-wrap{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px 18px 40px;
+}
+.onboard-top{
+  width:100%;max-width:740px;display:flex;align-items:center;justify-content:space-between;
+  gap:12px;margin-bottom:26px;flex-wrap:wrap;
+}
+.onboard-brand{display:flex;align-items:center;gap:11px}
+.onboard-brand strong{font-size:18px;letter-spacing:-.02em;display:block;line-height:1.1}
+.onboard-brand span{font-size:12px;color:var(--text-2)}
 
-/* Tweet cards */
-.feed{display:flex;flex-direction:column;gap:12px}
-.tweet-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;transition:border-color .15s}
-.tweet-card:hover{border-color:var(--border-strong)}
+.stepper{
+  display:flex;align-items:center;gap:10px;margin-bottom:24px;flex-wrap:wrap;justify-content:center;
+}
+.step{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;color:var(--text-2)}
+.step-num{
+  width:22px;height:22px;border-radius:50%;display:grid;place-items:center;
+  background:#000;border:1px solid var(--border);font-size:11.5px;color:var(--text-2);
+}
+.step.active{color:#eff3f4}
+.step.active .step-num{background:#eff3f4;border-color:#eff3f4;color:#0f1419;font-weight:800}
+.step.done{color:#e7e9ea}
+.step.done .step-num{background:#16181c;border-color:#536471;color:#eff3f4}
+.step-line{width:28px;height:1px;background:var(--border)}
+
+.onboard-card{
+  width:100%;max-width:740px;background:#000;border:1px solid var(--border);
+  border-radius:20px;padding:30px;
+}
+.onboard-card.narrow{max-width:520px}
+.onboard-head{text-align:center;margin-bottom:24px}
+.onboard-head h1{margin:0 0 8px;font-size:26px;letter-spacing:-.025em;font-weight:800}
+.onboard-head p{margin:0;color:var(--text-2);font-size:14.5px}
+
+/* Account Selection Grid */
+.acc-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.acc-card{
+  position:relative;display:flex;flex-direction:column;gap:14px;text-align:left;
+  background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:20px;
+  cursor:pointer;transition:background .15s,border-color .15s;width:100%;
+}
+.acc-card:hover:not(:disabled){
+  border-color:#eff3f4;background:var(--surface-hover);
+}
+.acc-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.acc-id{display:flex;align-items:center;gap:12px;min-width:0}
+.acc-name{font-size:16px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.acc-sub{font-size:12px;color:var(--text-2)}
+.acc-bio{font-size:13px;color:var(--text-2);min-height:20px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.acc-meta{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;
+  background:#000;border:1px solid var(--border);border-radius:12px;
+}
+.acc-meta-lbl{font-size:11px;color:var(--text-2);display:block}
+.acc-meta-val{font-size:13px;font-weight:700;color:var(--text)}
+.acc-cta{
+  display:flex;align-items:center;justify-content:space-between;
+  font-size:13px;font-weight:700;color:#eff3f4;padding-top:4px;
+}
+
+.onboard-foot{
+  margin-top:22px;padding-top:16px;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  font-size:12px;color:var(--text-2);
+}
+.contract-chip{
+  display:inline-flex;align-items:center;gap:6px;background:var(--surface-2);border:1px solid var(--border);
+  padding:4px 10px;border-radius:999px;cursor:pointer;color:var(--text-2);font-size:11.5px;
+}
+.contract-chip:hover{border-color:#eff3f4;color:var(--text)}
+
+/* Profile Setup Preview */
+.preview-card{
+  display:flex;align-items:center;gap:14px;padding:16px;border-radius:16px;
+  background:var(--surface-2);border:1px solid var(--border);margin-bottom:20px;
+}
+.preview-info{min-width:0;flex:1}
+.preview-name{font-size:16px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preview-bio{font-size:13px;color:var(--text-2);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.preview-addr{font-size:11.5px;color:var(--text-2);margin-top:4px}
+.setup-actions{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.back-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+
+/* ================= MAIN NEWSFEED APP SHELL ================= */
+.app-shell{
+  max-width:1240px;margin:0 auto;padding:0 16px;
+  display:grid;grid-template-columns:250px minmax(0,1fr) 310px;gap:24px;align-items:start;
+  min-height:100vh;
+}
+
+/* Left Nav */
+.left-nav{
+  position:sticky;top:0;height:100vh;display:flex;flex-direction:column;
+  padding:16px 0 20px;gap:12px;
+}
+.nav-brand{display:flex;align-items:center;gap:10px;padding:4px 12px 8px}
+.nav-brand strong{font-size:17px;letter-spacing:-.02em;display:block;line-height:1.1}
+.nav-brand span{font-size:11.5px;color:var(--text-2)}
+
+.nav-menu{display:flex;flex-direction:column;gap:4px}
+.nav-item{
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  width:100%;border:0;background:transparent;color:var(--text-2);
+  padding:11px 14px;border-radius:999px;font-size:15px;font-weight:500;
+  cursor:pointer;transition:background .15s,color .15s;text-align:left;
+}
+.nav-item-left{display:flex;align-items:center;gap:14px}
+.nav-item:hover{background:rgba(231,233,234,.1);color:var(--text)}
+.nav-item.active{background:rgba(231,233,234,.08);color:#eff3f4;font-weight:800}
+.nav-count{font-size:12px;background:var(--surface-2);color:var(--text-2);padding:2px 8px;border-radius:999px;border:1px solid var(--border)}
+.nav-item.active .nav-count{background:#eff3f4;color:#0f1419;border-color:#eff3f4;font-weight:700}
+
+.post-cta{margin-top:8px;padding:13px 18px;font-size:15px}
+
+.account-dock{
+  margin-top:auto;display:flex;align-items:center;gap:10px;width:100%;
+  background:#000;border:1px solid var(--border);border-radius:999px;
+  padding:9px 12px;cursor:pointer;transition:background .15s,border-color .15s;text-align:left;
+}
+.account-dock:hover{background:var(--surface-2);border-color:var(--border-strong)}
+.dock-info{flex:1;min-width:0}
+.dock-name{font-size:13.5px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock-sub{font-size:11.5px;color:var(--text-2);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dock-switch-ic{color:var(--text-2);flex-shrink:0}
+
+/* Center Feed */
+.feed-col{min-width:0;padding-bottom:60px;border-left:1px solid var(--border);border-right:1px solid var(--border);min-height:100vh;background:#000}
+.feed-topbar{
+  position:sticky;top:0;z-index:15;backdrop-filter:blur(12px);
+  background:rgba(0,0,0,.72);border-bottom:1px solid var(--border);
+  padding:14px 18px 0;
+}
+.feed-topbar-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+.feed-title{font-size:19px;font-weight:800;margin:0;letter-spacing:-.02em}
+.feed-top-actions{display:flex;align-items:center;gap:8px}
+.mobile-only{display:none}
+
+.tab-bar{display:flex;gap:0}
+.tab-btn{
+  flex:1;border:0;background:transparent;color:var(--text-2);padding:12px 12px;
+  font-size:14px;font-weight:600;cursor:pointer;position:relative;transition:background .15s,color .15s;
+}
+.tab-btn:hover{background:rgba(231,233,234,.08);color:var(--text)}
+.tab-btn.active{color:#eff3f4;font-weight:800}
+.tab-btn.active::after{
+  content:"";position:absolute;left:28%;right:28%;bottom:0;height:4px;
+  border-radius:999px;background:#eff3f4;
+}
+
+.feed-body{padding:0;display:flex;flex-direction:column;gap:0}
+
+/* Warning Banner */
+.unreg-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin:12px 16px 0;padding:12px 14px;border-radius:14px;background:var(--surface-2);
+  border:1px solid #536471;color:#e7e9ea;font-size:13px;
+}
+
+/* Quick Post Trigger */
+.quick-post{
+  display:flex;align-items:center;gap:12px;padding:16px 18px;
+  background:#000;border-bottom:1px solid var(--border);
+  cursor:pointer;transition:background .15s;
+}
+.quick-post:hover{background:rgba(255,255,255,.03)}
+.quick-post-placeholder{flex:1;color:var(--text-2);font-size:15.5px;text-align:left}
+
+/* Feed Cards (X Timeline Style) */
+.tweet-list{display:flex;flex-direction:column;gap:0}
+.tweet-card{
+  background:#000;border-bottom:1px solid var(--border);
+  padding:16px 18px;transition:background .15s;
+}
+.tweet-card:hover{background:rgba(255,255,255,.03)}
 .tweet-row{display:flex;gap:12px;align-items:flex-start}
 .tweet-main{flex:1;min-width:0}
 .tweet-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.author-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
-.author-name{font-weight:700;font-size:14.5px}
-.handle{font:12px/1 ui-monospace,Consolas,monospace;color:var(--text-3)}
-.tweet-id{font-size:11.5px;font-weight:600;color:var(--text-3);background:var(--bg);border:1px solid var(--border);padding:2px 7px;border-radius:999px}
-.tweet-time{font-size:12px;color:var(--text-3)}
-.tweet-text{margin:8px 0 10px;font-size:15.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.author-line{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.author-name{font-weight:700;font-size:15px;color:#e7e9ea}
+.wallet-tag{font-size:11px;font-weight:600;color:var(--text-2);background:var(--surface-2);border:1px solid var(--border);padding:1px 7px;border-radius:999px}
+.handle{font-size:13px;color:var(--text-2)}
+.tweet-id{font-size:11px;font-weight:600;color:var(--text-2);background:#000;border:1px solid var(--border);padding:1px 7px;border-radius:999px}
+.tweet-time{font-size:12.5px;color:var(--text-2)}
+.tweet-text{margin:6px 0 12px;font-size:15px;line-height:1.5;color:#e7e9ea;white-space:pre-wrap;overflow-wrap:anywhere}
 
-/* Tweet action bar */
-.action-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.act-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;color:var(--text-2);padding:5px 10px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
-.act-btn:hover:not(:disabled){background:var(--surface-hover);color:var(--text)}
-.act-btn.like:hover:not(:disabled){background:var(--like-soft);color:#fda4af}
-.act-btn.like.liked{color:var(--like);background:var(--like-soft);border-color:rgba(244,63,94,.25)}
-.act-btn.reply-btn:hover:not(:disabled),.act-btn.reply-btn.open{background:var(--accent-soft);color:#7dd3fc}
-.act-btn svg{width:16px;height:16px;flex-shrink:0}
-.act-btn:disabled{opacity:.5;cursor:not-allowed}
+.action-bar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-left:-8px}
+.act-btn{
+  display:inline-flex;align-items:center;gap:6px;border:0;background:transparent;
+  color:var(--text-2);padding:6px 10px;border-radius:999px;font-size:13px;font-weight:500;
+  cursor:pointer;transition:background .15s,color .15s;
+}
+.act-btn:hover:not(:disabled){background:rgba(231,233,234,.1);color:#eff3f4}
+.act-btn.like:hover:not(:disabled){background:rgba(249,24,128,.12);color:#f91880}
+.act-btn.like.liked{color:#f91880;background:transparent}
+.act-btn.reply-btn:hover:not(:disabled),.act-btn.reply-btn.open{background:rgba(231,233,234,.12);color:#eff3f4}
+.act-btn svg{width:17px;height:17px;flex-shrink:0}
+.act-btn:disabled{opacity:.45;cursor:not-allowed}
 
 /* Replies */
-.replies{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
-.reply-item{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;background:var(--bg);border:1px solid var(--border);border-radius:12px}
-.reply-item.nested{margin-left:24px;border-left:2px solid var(--accent)}
+.replies{margin-top:10px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.reply-item{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;background:#0a0b0d;border:1px solid var(--border);border-radius:12px}
+.reply-item.nested{margin-left:26px;border-left:2px solid #eff3f4}
 .reply-content{flex:1;min-width:0}
 .reply-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px}
-.reply-tag{font-size:11px;color:#7dd3fc;background:var(--accent-soft);padding:1px 6px;border-radius:6px;font-weight:600}
-.reply-text{margin:4px 0 4px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+.reply-tag{font-size:11px;color:#e7e9ea;background:var(--surface-2);border:1px solid var(--border);padding:1px 7px;border-radius:999px;font-weight:600}
+.reply-text{margin:5px 0 4px;font-size:14px;line-height:1.48;white-space:pre-wrap;overflow-wrap:anywhere}
 
-/* Inline reply box */
-.inline-reply-box{margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border-strong)}
-.inline-reply-target{font-size:12.5px;color:#7dd3fc;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.inline-reply-box{margin-top:10px;padding:12px;border-radius:14px;background:var(--surface-2);border:1px solid var(--border)}
+.inline-reply-box textarea{min-height:64px}
+.inline-reply-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;color:#e7e9ea;margin-bottom:8px;font-weight:600}
+
+/* Byte meter */
+.composer-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;flex-wrap:wrap}
+.byte-info{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-2)}
+.byte-info.over{color:var(--err);font-weight:700}
+.byte-ring{width:19px;height:19px;border-radius:50%;background:conic-gradient(#eff3f4 calc(var(--pct,0)*1%),var(--border) 0);position:relative;flex-shrink:0}
+.byte-ring::after{content:"";position:absolute;inset:3px;border-radius:50%;background:#000}
+.byte-ring.warn{background:conic-gradient(var(--warn) calc(var(--pct,0)*1%),var(--border) 0)}
+.byte-ring.over{background:conic-gradient(var(--err) 100%,var(--border) 0)}
+
+/* Right Sidebar (X Lights Out Cards) */
+.right-panel{position:sticky;top:0;padding:16px 0 24px;display:flex;flex-direction:column;gap:16px}
+.panel-card{background:var(--surface-2);border:1px solid var(--border);border-radius:16px;padding:16px}
+.panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.panel-title{font-size:15px;font-weight:800;margin:0;letter-spacing:-.01em}
+.mini-profile-top{display:flex;align-items:center;gap:11px;margin-bottom:12px}
+.mini-name{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini-bio{font-size:12.5px;color:var(--text-2);margin-top:2px;overflow-wrap:anywhere}
+.addr-pill{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:#000;border:1px solid var(--border);border-radius:10px;
+  padding:7px 10px;margin-bottom:12px;font-size:12px;color:var(--text-2);
+}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+.stat-box{background:#000;border:1px solid var(--border);border-radius:10px;padding:8px 6px;text-align:center}
+.stat-val{font-size:15px;font-weight:800;line-height:1.15;color:#e7e9ea}
+.stat-lbl{font-size:11px;color:var(--text-2);margin-top:2px}
+.panel-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* Logs */
+.log-list{display:flex;flex-direction:column;gap:7px;max-height:290px;overflow:auto;padding-right:2px}
+.log-item{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:#000;border:1px solid var(--border);font-size:12px;line-height:1.4}
+.log-item.ok{border-color:#2f3336}
+.log-item.err{border-color:rgba(244,33,46,.45);background:rgba(244,33,46,.07)}
+.log-icon{font-weight:800;flex-shrink:0}
+.log-item.ok .log-icon{color:#00ba7c}
+.log-item.err .log-icon{color:#f4212e}
+.log-body{flex:1;min-width:0;overflow-wrap:anywhere}
+.log-meta{color:var(--text-2);font-size:11px;margin-top:2px}
 
 /* Empty state */
-.empty-state{background:var(--surface);border:1px dashed var(--border-strong);border-radius:var(--radius);padding:42px 24px;text-align:center;color:var(--text-2)}
-.empty-state svg{width:40px;height:40px;color:var(--text-3);margin-bottom:10px}
-.empty-state h3{margin:0 0 6px;color:var(--text);font-size:16px}
-.empty-state p{margin:0;font-size:13.5px;color:var(--text-3)}
+.empty-state{
+  margin:24px 18px;background:#000;border:1px dashed var(--border);border-radius:16px;
+  padding:46px 24px;text-align:center;color:var(--text-2);
+}
+.empty-state h3{margin:10px 0 6px;color:var(--text);font-size:16px}
+.empty-state p{margin:0 0 16px;font-size:13.5px;color:var(--text-2)}
 
-/* Activity log */
-.log-list{display:flex;flex-direction:column;gap:7px;max-height:250px;overflow:auto;padding-right:2px}
-.log-item{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-size:12.5px;line-height:1.4}
-.log-item.ok{border-color:rgba(34,197,94,.22)}
-.log-item.err{border-color:rgba(244,63,94,.3);background:rgba(244,63,94,.06)}
-.log-icon{font-weight:700;flex-shrink:0;margin-top:1px}
-.log-item.ok .log-icon{color:#4ade80}
-.log-item.err .log-icon{color:#fb7185}
-.log-body{flex:1;min-width:0;overflow-wrap:anywhere}
-.log-meta{color:var(--text-3);font-size:11.5px;margin-top:2px}
+/* Modals */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:40;background:rgba(91,112,131,.4);backdrop-filter:blur(4px);
+  display:grid;place-items:center;padding:18px;animation:fadeIn .15s ease;
+}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.modal{
+  width:100%;max-width:540px;background:#000;border:1px solid var(--border);
+  border-radius:16px;box-shadow:var(--shadow);overflow:hidden;
+  animation:popIn .16s ease;
+}
+@keyframes popIn{from{opacity:0;transform:scale(.98) translateY(4px)}to{opacity:1;transform:none}}
+.modal-head{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 18px;border-bottom:1px solid var(--border);
+}
+.modal-title{font-size:16px;font-weight:800;margin:0}
+.modal-body{padding:18px}
+.modal-foot{padding:12px 18px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;background:#000}
 
-/* Toast */
-.toast-wrap{position:fixed;right:20px;bottom:20px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:360px}
-.toast{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:12px;background:#172338;border:1px solid var(--border-strong);box-shadow:0 12px 32px rgba(0,0,0,.38);font-size:13.5px;color:var(--text);animation:slideIn .2s ease}
-.toast.ok{border-color:rgba(34,197,94,.4)}
-.toast.err{border-color:rgba(244,63,94,.45)}
-@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.switch-list{display:flex;flex-direction:column;gap:10px}
+.switch-row{
+  display:flex;align-items:center;gap:12px;padding:14px;border-radius:14px;
+  background:var(--surface-2);border:1px solid var(--border);cursor:pointer;
+  transition:background .15s,border-color .15s;width:100%;text-align:left;
+}
+.switch-row:hover{border-color:#eff3f4;background:var(--surface-hover)}
+.switch-row.current{border-color:#eff3f4;background:#16181c}
+.switch-row-main{flex:1;min-width:0}
+.switch-row-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.switch-row-sub{font-size:12px;color:var(--text-2);margin-top:2px;display:flex;gap:10px;flex-wrap:wrap}
+
+/* Toasts */
+.toast-wrap{position:fixed;right:18px;bottom:18px;z-index:60;display:flex;flex-direction:column;gap:9px;max-width:400px}
+.toast{
+  display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:12px;
+  background:#16181c;border:1px solid var(--border);box-shadow:0 12px 32px rgba(0,0,0,.6);
+  font-size:13.5px;color:#e7e9ea;animation:fadeUp .2s ease;
+}
+.toast.ok{border-color:#3e4144}
+.toast.err{border-color:rgba(244,33,46,.55)}
+.toast-content{flex:1;min-width:0}
+.toast-action{margin-top:8px}
 
 /* Responsive */
-@media(max-width:880px){
-  .layout{grid-template-columns:1fr;margin-top:16px}
-  .sidebar{position:static}
+@media(max-width:1120px){
+  .app-shell{grid-template-columns:230px minmax(0,1fr)}
+  .right-panel{display:none}
 }
-@media(max-width:480px){
-  .topbar-inner{padding:10px 14px}
-  .layout{padding:0 12px;gap:14px}
-  .card,.tweet-card{padding:14px}
-  .reply-item.nested{margin-left:14px}
+@media(max-width:780px){
+  .app-shell{grid-template-columns:1fr;padding:0}
+  .left-nav{display:none}
+  .feed-col{border:0}
+  .mobile-only{display:inline-flex}
+  .acc-grid{grid-template-columns:1fr}
+  .onboard-card{padding:22px 18px}
 }
 </style>
 
-<header class="topbar">
-  <div class="topbar-inner">
-    <div class="brand">
-      <div class="logo" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+<!-- ==================== VIEW 1: SELECT ACCOUNT ==================== -->
+<section class="view active" id="viewSelect">
+  <div class="onboard-wrap">
+    <div class="onboard-top">
+      <div class="onboard-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </div>
+        <div>
+          <strong>Switter</strong>
+          <span>Web3 Social · Smart Contract Bài 28</span>
+        </div>
       </div>
-      <div class="brand-text">
-        <span class="brand-title">Twitter · Demo Blockchain</span>
-        <span class="brand-sub">Smart contract Profile &amp; Twitter (Bài 28)</span>
+      <div class="pill">
+        <span class="dot loading" id="selectNetDot"></span>
+        <span id="selectNetText">Đang kết nối Ganache…</span>
       </div>
     </div>
-    <div class="net-pill" id="netPill">
-      <span class="dot loading" id="netDot"></span>
-      <span id="netText">Đang kết nối Ganache…</span>
+
+    <div class="stepper" aria-label="Tiến trình bắt đầu">
+      <div class="step active"><span class="step-num">1</span><span>Chọn tài khoản</span></div>
+      <div class="step-line"></div>
+      <div class="step"><span class="step-num">2</span><span>Thiết lập hồ sơ</span></div>
+      <div class="step-line"></div>
+      <div class="step"><span class="step-num">3</span><span>Newsfeed</span></div>
+    </div>
+
+    <div class="onboard-card">
+      <div class="onboard-head">
+        <h1>Chọn tài khoản để bắt đầu</h1>
+        <p>Chọn một ví Ganache cục bộ để đăng nhập. Nếu ví chưa có hồ sơ on-chain, bạn sẽ được chuyển sang bước tạo hồ sơ.</p>
+      </div>
+      <div class="acc-grid" id="selectAccountGrid">
+        <div class="acc-card"><span class="acc-sub">Đang tải danh sách ví…</span></div>
+      </div>
+      <div class="onboard-foot">
+        <span>Mạng cục bộ Ganache · Không tốn ETH thật</span>
+        <div id="selectContracts" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+      </div>
     </div>
   </div>
-</header>
+</section>
 
-<main class="layout">
-  <aside class="sidebar">
-    <section class="card" id="profileCard">
-      <div class="card-head">
-        <h2 class="card-title">Ví đang dùng</h2>
-        <span class="badge warn" id="regBadge">Chưa đăng ký</span>
-      </div>
-
-      <div class="wallet-switch" role="group" aria-label="Chọn ví">
-        <button type="button" class="wallet-btn active" id="walletBtn0" onclick="switchWallet(0)">
-          <span class="avatar sm a" id="wAvatar0">A</span>
-          <span class="wallet-btn-info">
-            <span class="wallet-btn-name" id="wName0">Ví A</span>
-            <span class="wallet-btn-sub" id="wSub0">Chưa đăng ký</span>
-          </span>
-        </button>
-        <button type="button" class="wallet-btn" id="walletBtn1" onclick="switchWallet(1)">
-          <span class="avatar sm b" id="wAvatar1">B</span>
-          <span class="wallet-btn-info">
-            <span class="wallet-btn-name" id="wName1">Ví B</span>
-            <span class="wallet-btn-sub" id="wSub1">Chưa đăng ký</span>
-          </span>
-        </button>
-      </div>
-
-      <div class="addr-row">
-        <span class="addr-text" id="address">…</span>
-        <button type="button" class="btn-ghost" onclick="copyAddress()" title="Sao chép địa chỉ ví">Sao chép</button>
-      </div>
-
-      <div class="stats">
-        <div class="stat">
-          <div class="stat-val" id="statTweets">0</div>
-          <div class="stat-lbl">Tweet đã đăng</div>
+<!-- ==================== VIEW 2: SET PROFILE ==================== -->
+<section class="view" id="viewSetup">
+  <div class="onboard-wrap">
+    <div class="onboard-top" style="max-width:520px">
+      <div class="onboard-brand">
+        <div class="brand-mark sm" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
         </div>
-        <div class="stat">
-          <div class="stat-val" id="statLikes">0</div>
-          <div class="stat-lbl">Tổng lượt thích</div>
+        <div>
+          <strong>Switter</strong>
+          <span>Bước 2 · Hồ sơ on-chain</span>
         </div>
       </div>
+      <div class="pill">
+        <span class="dot" id="setupNetDot"></span>
+        <span id="setupNetText">Ganache</span>
+      </div>
+    </div>
 
-      <div class="field">
-        <label for="name">Tên hiển thị</label>
-        <input id="name" type="text" placeholder="Ví dụ: An Nguyen">
-      </div>
-      <div class="field">
-        <label for="bio">Tiểu sử</label>
-        <input id="bio" type="text" placeholder="Ví dụ: Sinh viên Blockchain">
-      </div>
-      <button type="button" class="btn btn-primary btn-full" id="saveProfileBtn" onclick="saveProfile()">Tạo hồ sơ</button>
-    </section>
+    <div class="stepper">
+      <div class="step done"><span class="step-num">✓</span><span>Chọn tài khoản</span></div>
+      <div class="step-line"></div>
+      <div class="step active"><span class="step-num">2</span><span>Thiết lập hồ sơ</span></div>
+      <div class="step-line"></div>
+      <div class="step"><span class="step-num">3</span><span>Newsfeed</span></div>
+    </div>
 
-    <section class="card">
-      <div class="card-head">
-        <h2 class="card-title">Nhật ký giao dịch</h2>
-        <button type="button" class="btn-ghost" onclick="clearLogs()">Xóa</button>
+    <div class="onboard-card narrow">
+      <div class="back-row">
+        <button type="button" class="btn-ghost" onclick="goView('select')">← Đổi tài khoản</button>
+        <span class="badge info" id="setupWalletBadge">Ví A</span>
       </div>
-      <div class="log-list" id="logList" aria-live="polite">
-        <div class="log-item"><span class="log-body"><span class="log-meta">Đang kết nối tới blockchain Ganache cục bộ…</span></span></div>
-      </div>
-    </section>
-  </aside>
 
-  <div class="main-col">
-    <section class="card">
-      <div class="notice" id="unregNotice" hidden>
-        <span>⚠️</span>
-        <span>Ví này chưa có hồ sơ. Hãy tạo hồ sơ ở bên trái trước khi đăng tweet, thích hoặc trả lời (bấm thử vẫn được để xem contract revert lỗi).</span>
+      <div class="onboard-head" style="text-align:left;margin-bottom:18px">
+        <h1 style="font-size:22px">Thiết lập hồ sơ của bạn</h1>
+        <p style="font-size:13.5px">Hợp đồng <code>Profile.sol</code> lưu tên hiển thị và tiểu sử trên blockchain để cho phép đăng bài, thích và trả lời.</p>
       </div>
-      <div class="composer-wrap">
-        <div class="avatar lg a" id="composerAvatar">A</div>
-        <div class="composer-body">
-          <textarea id="tweetInput" placeholder="Bạn đang nghĩ gì trên blockchain?" oninput="updateComposerCount()" onkeydown="handleTweetKey(event)"></textarea>
-          <div class="composer-foot">
-            <div class="byte-info" id="tweetBytesWrap">
-              <span class="byte-ring" id="tweetRing"></span>
-              <span id="tweetBytes">0 / 280 byte</span>
-            </div>
-            <div style="display:flex;align-items:center;gap:10px">
-              <span class="brand-sub">Ctrl + Enter để đăng</span>
-              <button type="button" class="btn btn-primary" id="postTweetBtn" onclick="postTweet()">Đăng tweet</button>
-            </div>
+
+      <div class="preview-card">
+        <div class="avatar lg a" id="setupAvatar">A</div>
+        <div class="preview-info">
+          <div class="preview-name" id="setupPreviewName">Tên hiển thị của bạn</div>
+          <div class="preview-bio" id="setupPreviewBio">Tiểu sử ngắn sẽ xuất hiện ở đây</div>
+          <div class="preview-addr mono" id="setupPreviewAddr">0x…</div>
+        </div>
+      </div>
+
+      <form onsubmit="submitSetupProfile(event)">
+        <div class="field">
+          <label for="setupName">Tên hiển thị *</label>
+          <input id="setupName" type="text" placeholder="Ví dụ: An Nguyen" oninput="updateSetupPreview()" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="setupBio">Tiểu sử (Bio)</label>
+          <input id="setupBio" type="text" placeholder="Ví dụ: Sinh viên Blockchain · Solidity dev" oninput="updateSetupPreview()" autocomplete="off">
+        </div>
+        <div class="setup-actions">
+          <button type="submit" class="btn btn-primary btn-lg btn-full" id="setupSubmitBtn">Lưu hồ sơ &amp; Vào Newsfeed</button>
+          <button type="button" class="btn btn-ghost btn-full" onclick="goView('feed')">Bỏ qua &amp; vào Newsfeed (chưa tạo hồ sơ)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== VIEW 3: NEWSFEED APP ==================== -->
+<section class="view" id="viewFeed">
+  <div class="app-shell">
+    <!-- Left Navigation -->
+    <aside class="left-nav">
+      <div class="nav-brand">
+        <div class="brand-mark sm" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        </div>
+        <div>
+          <strong>Switter</strong>
+          <span id="navBlockText">Ganache · Block #0</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu" aria-label="Điều hướng chính">
+        <button type="button" class="nav-item active" id="navAll" onclick="setFeedTab('all')">
+          <span class="nav-item-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            Newsfeed
+          </span>
+          <span class="nav-count" id="navCountAll">0</span>
+        </button>
+        <button type="button" class="nav-item" id="navMine" onclick="setFeedTab('mine')">
+          <span class="nav-item-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Bài viết của tôi
+          </span>
+          <span class="nav-count" id="navCountMine">0</span>
+        </button>
+        <button type="button" class="nav-item" onclick="openProfileModal()">
+          <span class="nav-item-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            Chỉnh sửa hồ sơ
+          </span>
+        </button>
+        <button type="button" class="nav-item" onclick="openSwitchModal()">
+          <span class="nav-item-left">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+            Đổi tài khoản
+          </span>
+        </button>
+      </nav>
+
+      <button type="button" class="btn btn-primary btn-full post-cta" onclick="openComposerModal()">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Đăng feed
+      </button>
+
+      <button type="button" class="account-dock" onclick="openSwitchModal()" title="Nhấn để chuyển sang tài khoản khác">
+        <span class="avatar sm a" id="dockAvatar">A</span>
+        <span class="dock-info">
+          <span class="dock-name" id="dockName">Ví A</span>
+          <span class="dock-sub mono" id="dockSub">0x…</span>
+        </span>
+        <svg class="dock-switch-ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 15 12 20 17 15"/><polyline points="7 9 12 4 17 9"/></svg>
+      </button>
+    </aside>
+
+    <!-- Center Newsfeed -->
+    <main class="feed-col">
+      <div class="feed-topbar">
+        <div class="feed-topbar-row">
+          <h1 class="feed-title" id="feedHeading">Newsfeed</h1>
+          <div class="feed-top-actions">
+            <button type="button" class="btn btn-primary btn-sm mobile-only" onclick="openComposerModal()">+ Đăng feed</button>
+            <button type="button" class="btn btn-secondary btn-sm mobile-only" onclick="openSwitchModal()" id="mobileSwitchBtn">Đổi ví</button>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="refreshState()" title="Đồng bộ lại từ blockchain">↻ Làm mới</button>
           </div>
         </div>
+        <div class="tab-bar" role="tablist">
+          <button type="button" class="tab-btn active" id="tabAll" onclick="setFeedTab('all')">Tất cả (<span id="countAll">0</span>)</button>
+          <button type="button" class="tab-btn" id="tab0" onclick="setFeedTab(0)"><span id="tabLabel0">Ví A</span> (<span id="count0">0</span>)</button>
+          <button type="button" class="tab-btn" id="tab1" onclick="setFeedTab(1)"><span id="tabLabel1">Ví B</span> (<span id="count1">0</span>)</button>
+        </div>
       </div>
-    </section>
 
-    <div class="feed-head">
-      <div class="tabs" role="tablist" aria-label="Lọc bài viết">
-        <button type="button" class="tab active" id="tabAll" onclick="setFilter('all')">Tất cả (<span id="countAll">0</span>)</button>
-        <button type="button" class="tab" id="tab0" onclick="setFilter(0)">Ví A (<span id="count0">0</span>)</button>
-        <button type="button" class="tab" id="tab1" onclick="setFilter(1)">Ví B (<span id="count1">0</span>)</button>
+      <div class="feed-body">
+        <div class="unreg-banner" id="feedUnregBanner" hidden>
+          <span>⚠️ Tài khoản hiện tại <strong>chưa tạo hồ sơ</strong>. Bạn có thể xem feed, nhưng đăng bài / thích / trả lời sẽ bị smart contract từ chối.</span>
+          <button type="button" class="btn btn-primary btn-sm" onclick="goView('setup')">Tạo hồ sơ ngay</button>
+        </div>
+
+        <div class="quick-post" role="button" tabindex="0" onclick="openComposerModal()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openComposerModal();}">
+          <div class="avatar a" id="quickPostAvatar">A</div>
+          <div class="quick-post-placeholder" id="quickPostPlaceholder">Bạn đang nghĩ gì trên blockchain?</div>
+          <button type="button" class="btn btn-primary btn-sm" onclick="event.stopPropagation();openComposerModal()">Đăng feed</button>
+        </div>
+
+        <div class="tweet-list" id="feedList"></div>
       </div>
-      <button type="button" class="btn btn-secondary btn-sm" onclick="refreshState()">Làm mới</button>
-    </div>
+    </main>
 
-    <div class="feed" id="feed"></div>
+    <!-- Right Info & Activity Sidebar -->
+    <aside class="right-panel">
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2 class="panel-title">Tài khoản đang dùng</h2>
+          <span class="badge ok" id="rightRegBadge">Đã đăng ký</span>
+        </div>
+        <div class="mini-profile-top">
+          <div class="avatar a" id="rightAvatar">A</div>
+          <div style="min-width:0;flex:1">
+            <div class="mini-name" id="rightName">Ví A</div>
+            <div class="mini-bio" id="rightBio">Chưa có tiểu sử</div>
+          </div>
+        </div>
+        <div class="addr-pill">
+          <span class="mono" id="rightAddr">0x…</span>
+          <button type="button" class="btn-ghost" style="padding:3px 7px;font-size:11.5px" onclick="copyText(state.wallets[activeWallet], 'Đã sao chép địa chỉ ví')">Sao chép</button>
+        </div>
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-val" id="rightTweets">0</div>
+            <div class="stat-lbl">Bài viết</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="rightLikes">0</div>
+            <div class="stat-lbl">Lượt thích</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val" id="rightEth">100</div>
+            <div class="stat-lbl">ETH</div>
+          </div>
+        </div>
+        <div class="panel-actions">
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openProfileModal()">Sửa hồ sơ</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="openSwitchModal()">Đổi ví</button>
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <div class="panel-head">
+          <h2 class="panel-title">Nhật ký giao dịch</h2>
+          <button type="button" class="btn-ghost" style="padding:3px 8px;font-size:12px" onclick="clearLogs()">Xóa</button>
+        </div>
+        <div class="log-list" id="logList" aria-live="polite"></div>
+      </div>
+    </aside>
   </div>
-</main>
+</section>
+
+<!-- ==================== MODAL: COMPOSER (ĐĂNG FEED) ==================== -->
+<div class="modal-backdrop" id="composerModal" hidden onclick="if(event.target===this)closeModal('composerModal')">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="composerTitle">
+    <div class="modal-head">
+      <h2 class="modal-title" id="composerTitle">Đăng feed mới</h2>
+      <button type="button" class="btn-ghost" onclick="closeModal('composerModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0">
+          <div class="avatar sm a" id="modalCompAvatar">A</div>
+          <div style="min-width:0">
+            <div style="font-weight:700;font-size:14px" id="modalCompName">Ví A</div>
+            <div class="mono" style="font-size:11.5px;color:var(--text-3)" id="modalCompAddr">0x…</div>
+          </div>
+        </div>
+        <button type="button" class="btn-ghost" onclick="closeModal('composerModal');openSwitchModal()">Đổi tài khoản</button>
+      </div>
+      <div class="unreg-banner" id="modalCompWarn" hidden style="margin-bottom:12px;padding:10px 12px">
+        <span>⚠️ Ví này chưa tạo hồ sơ — bấm đăng sẽ bị contract revert <code>USER NOT REGISTERED</code>.</span>
+      </div>
+      <textarea id="composerInput" placeholder="Chia sẻ điều gì đó lên blockchain…" oninput="updateModalByteMeter()" onkeydown="handleComposerKey(event)"></textarea>
+      <div class="composer-foot">
+        <div class="byte-info" id="modalBytesWrap">
+          <span class="byte-ring" id="modalByteRing"></span>
+          <span id="modalBytesText">0 / 280 byte</span>
+        </div>
+        <span style="font-size:12px;color:var(--text-3)">Ctrl + Enter để đăng</span>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('composerModal')">Hủy</button>
+      <button type="button" class="btn btn-primary" id="modalPostBtn" onclick="submitTweet()">Đăng feed lên blockchain</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: SWITCH ACCOUNT ==================== -->
+<div class="modal-backdrop" id="switchModal" hidden onclick="if(event.target===this)closeModal('switchModal')">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="switchTitle">
+    <div class="modal-head">
+      <h2 class="modal-title" id="switchTitle">Chuyển tài khoản</h2>
+      <button type="button" class="btn-ghost" onclick="closeModal('switchModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <p style="margin:0 0 14px;font-size:13px;color:var(--text-2)">Chọn ví khác để chuyển đổi ngay. Bạn có thể dùng nhiều ví để thử nghiệm thích, bỏ thích và trả lời qua lại trên cùng một blockchain.</p>
+      <div class="switch-list" id="switchAccountList"></div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="btn btn-ghost" onclick="closeModal('switchModal');goView('select')">← Về màn hình chọn ví</button>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('switchModal')">Đóng</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== MODAL: EDIT PROFILE ==================== -->
+<div class="modal-backdrop" id="profileModal" hidden onclick="if(event.target===this)closeModal('profileModal')">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+    <div class="modal-head">
+      <h2 class="modal-title" id="profileModalTitle">Chỉnh sửa hồ sơ</h2>
+      <button type="button" class="btn-ghost" onclick="closeModal('profileModal')">✕</button>
+    </div>
+    <form onsubmit="submitEditProfile(event)">
+      <div class="modal-body">
+        <div class="preview-card" style="margin-bottom:16px">
+          <div class="avatar a" id="editAvatar">A</div>
+          <div class="preview-info">
+            <div class="preview-name" id="editPreviewName">Ví A</div>
+            <div class="preview-bio" id="editPreviewBio">Chưa có tiểu sử</div>
+            <div class="preview-addr mono" id="editPreviewAddr">0x…</div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="editName">Tên hiển thị *</label>
+          <input id="editName" type="text" placeholder="Nhập tên hiển thị" oninput="updateEditPreview()" autocomplete="off">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label for="editBio">Tiểu sử</label>
+          <input id="editBio" type="text" placeholder="Nhập tiểu sử ngắn" oninput="updateEditPreview()" autocomplete="off">
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" onclick="closeModal('profileModal')">Hủy</button>
+        <button type="submit" class="btn btn-primary" id="editSaveBtn">Lưu hồ sơ on-chain</button>
+      </div>
+    </form>
+  </div>
+</div>
 
 <div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
 
@@ -321,80 +763,77 @@ const el = id => document.getElementById(id);
 const encoder = new TextEncoder();
 
 let state = null;
+let currentView = 'select'; // 'select' | 'setup' | 'feed'
 let activeWallet = 0;
-let feedFilter = 'all';
+let feedTab = 'all'; // 'all' | 'mine' | 0 | 1
 let busy = false;
 let activeReply = null; // { targetWallet, tweetId, parentId: number|null, label: string }
 const logs = [];
 
 const ACTION_LABELS = {
-  profile: 'Cập nhật hồ sơ',
-  tweet: 'Đăng tweet',
-  like: 'Thích tweet',
-  unlike: 'Bỏ thích tweet',
-  reply: 'Gửi phản hồi',
+  profile: 'Lưu hồ sơ',
+  tweet: 'Đăng feed',
+  like: 'Thích bài viết',
+  unlike: 'Bỏ thích bài viết',
+  reply: 'Trả lời bài viết',
   replyNested: 'Trả lời phản hồi'
 };
 
-function utf8Bytes(str){
-  return encoder.encode(str || '').length;
+function utf8Bytes(str){ return encoder.encode(str || '').length; }
+function maxLen(){ return state?.maxTweetLength || 280; }
+function shortAddr(addr){ return addr ? addr.slice(0, 6) + '…' + addr.slice(-4) : '…'; }
+function walletTag(i){ return i === 0 ? 'Ví A' : 'Ví B'; }
+function isRegistered(i){ return Boolean(state?.profiles?.[i]?.name?.trim()); }
+function displayName(i){ return state?.profiles?.[i]?.name?.trim() || walletTag(i); }
+function initialOf(i, overrideName){
+  const n = (overrideName !== undefined ? overrideName : state?.profiles?.[i]?.name || '').trim();
+  return n ? n.charAt(0).toUpperCase() : (i === 0 ? 'A' : 'B');
 }
-
-function shortAddr(addr){
-  if(!addr) return '…';
-  return addr.slice(0, 6) + '…' + addr.slice(-4);
-}
-
-function initialFor(walletIdx){
-  const name = state?.profiles?.[walletIdx]?.name?.trim();
-  if(name) return name.charAt(0).toUpperCase();
-  return walletIdx === 0 ? 'A' : 'B';
-}
-
-function walletLabel(walletIdx){
-  const name = state?.profiles?.[walletIdx]?.name?.trim();
-  return name || (walletIdx === 0 ? 'Ví A' : 'Ví B');
-}
-
 function walletIndexByAddr(addr){
   if(!state || !addr) return -1;
   return state.wallets.findIndex(w => w.toLowerCase() === addr.toLowerCase());
 }
-
-function formatTime(unixSec){
-  if(!unixSec) return '';
-  const d = new Date(unixSec * 1000);
-  return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+function formatTime(sec){
+  if(!sec) return '';
+  return new Date(sec * 1000).toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+function ethOf(i){
+  const v = state?.balances?.[i];
+  return v ? Number(v).toFixed(2) : '100.00';
 }
 
-function maxLen(){
-  return state?.maxTweetLength || 280;
-}
-
-function showToast(msg, type = 'ok'){
+/* Notifications & Logs */
+function showToast(msg, type = 'ok', actionBtn = null){
   const t = document.createElement('div');
   t.className = 'toast ' + type;
-  const icon = document.createElement('span');
-  icon.textContent = type === 'ok' ? '✓' : '✕';
-  icon.style.color = type === 'ok' ? '#4ade80' : '#fb7185';
-  icon.style.fontWeight = '700';
-  const text = document.createElement('span');
-  text.textContent = msg;
-  t.append(icon, text);
+  const ic = document.createElement('span');
+  ic.textContent = type === 'ok' ? '✓' : '✕';
+  ic.style.color = type === 'ok' ? '#00ba7c' : '#f4212e';
+  ic.style.fontWeight = '800';
+  const content = document.createElement('div');
+  content.className = 'toast-content';
+  const p = document.createElement('div');
+  p.textContent = msg;
+  content.append(p);
+  if(actionBtn){
+    const wrap = document.createElement('div');
+    wrap.className = 'toast-action';
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'btn btn-primary btn-sm';
+    b.textContent = actionBtn.label;
+    b.onclick = () => { t.remove(); actionBtn.onClick(); };
+    wrap.append(b);
+    content.append(wrap);
+  }
+  t.append(ic, content);
   el('toastWrap').append(t);
-  setTimeout(() => t.remove(), type === 'err' ? 5600 : 3400);
-}
-
-function highlightProfileCard(){
-  const card = el('profileCard');
-  card.classList.add('attention');
-  el('name').focus();
-  setTimeout(() => card.classList.remove('attention'), 2200);
+  setTimeout(() => t.remove(), type === 'err' ? 6200 : 3400);
 }
 
 function pushLog(kind, title, detail){
   logs.unshift({ kind, title, detail, time: new Date().toLocaleTimeString('vi-VN') });
-  if(logs.length > 20) logs.pop();
+  if(logs.length > 25) logs.pop();
   renderLogs();
 }
 
@@ -405,6 +844,7 @@ function clearLogs(){
 
 function renderLogs(){
   const box = el('logList');
+  if(!box) return;
   box.replaceChildren();
   if(!logs.length){
     const empty = document.createElement('div');
@@ -416,22 +856,113 @@ function renderLogs(){
   for(const item of logs){
     const row = document.createElement('div');
     row.className = 'log-item ' + item.kind;
-    const icon = document.createElement('span');
-    icon.className = 'log-icon';
-    icon.textContent = item.kind === 'ok' ? '✓' : '✕';
+    const ic = document.createElement('span');
+    ic.className = 'log-icon';
+    ic.textContent = item.kind === 'ok' ? '✓' : '✕';
     const body = document.createElement('div');
     body.className = 'log-body';
-    const t = document.createElement('div');
-    t.textContent = item.title;
+    const title = document.createElement('div');
+    title.textContent = item.title;
     const meta = document.createElement('div');
     meta.className = 'log-meta';
     meta.textContent = item.detail ? item.detail + ' · ' + item.time : item.time;
-    body.append(t, meta);
-    row.append(icon, body);
+    body.append(title, meta);
+    row.append(ic, body);
     box.append(row);
   }
 }
 
+async function copyText(val, okMsg){
+  try{
+    await navigator.clipboard.writeText(val);
+    showToast(okMsg || 'Đã sao chép');
+  }catch{
+    showToast('Không thể sao chép tự động.', 'err');
+  }
+}
+
+/* View & Modal Navigation */
+function goView(name){
+  currentView = name;
+  el('viewSelect').classList.toggle('active', name === 'select');
+  el('viewSetup').classList.toggle('active', name === 'setup');
+  el('viewFeed').classList.toggle('active', name === 'feed');
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  if(name === 'setup' && state){
+    const p = state.profiles[activeWallet];
+    el('setupName').value = p.name || '';
+    el('setupBio').value = p.bio || '';
+    updateSetupPreview();
+    setTimeout(() => el('setupName').focus(), 40);
+  }
+  renderAll();
+}
+
+function selectAccountFromWelcome(idx){
+  activeWallet = idx;
+  activeReply = null;
+  if(isRegistered(idx)){
+    goView('feed');
+    showToast('Đã đăng nhập bằng ' + displayName(idx) + ' (' + walletTag(idx) + ')');
+  } else {
+    goView('setup');
+  }
+}
+
+function openModal(id){
+  el(id).hidden = false;
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(id){
+  el(id).hidden = true;
+  if(el('composerModal').hidden && el('switchModal').hidden && el('profileModal').hidden){
+    document.body.style.overflow = '';
+  }
+}
+
+function openComposerModal(){
+  if(!state) return;
+  const av = el('modalCompAvatar');
+  av.textContent = initialOf(activeWallet);
+  av.className = 'avatar sm ' + (activeWallet === 0 ? 'a' : 'b');
+  el('modalCompName').textContent = displayName(activeWallet) + ' · ' + walletTag(activeWallet);
+  el('modalCompAddr').textContent = state.wallets[activeWallet];
+  el('modalCompWarn').hidden = isRegistered(activeWallet);
+  updateModalByteMeter();
+  openModal('composerModal');
+  setTimeout(() => el('composerInput').focus(), 40);
+}
+
+function openSwitchModal(){
+  if(!state) return;
+  renderSwitchModalList();
+  openModal('switchModal');
+}
+
+function openProfileModal(){
+  if(!state) return;
+  if(!isRegistered(activeWallet)){
+    goView('setup');
+    return;
+  }
+  const p = state.profiles[activeWallet];
+  el('editName').value = p.name || '';
+  el('editBio').value = p.bio || '';
+  updateEditPreview();
+  openModal('profileModal');
+  setTimeout(() => el('editName').focus(), 40);
+}
+
+document.addEventListener('keydown', e => {
+  if(e.key === 'Escape'){
+    closeModal('composerModal');
+    closeModal('switchModal');
+    closeModal('profileModal');
+  }
+});
+
+/* Byte meters & Previews */
 function updateByteMeter(text, textEl, wrapEl, ringEl){
   const bytes = utf8Bytes(text);
   const limit = maxLen();
@@ -443,73 +974,90 @@ function updateByteMeter(text, textEl, wrapEl, ringEl){
   return bytes;
 }
 
-function updateComposerCount(){
-  updateByteMeter(el('tweetInput').value, el('tweetBytes'), el('tweetBytesWrap'), el('tweetRing'));
+function updateModalByteMeter(){
+  updateByteMeter(el('composerInput').value, el('modalBytesText'), el('modalBytesWrap'), el('modalByteRing'));
 }
 
-function syncProfileInputs(){
+function updateSetupPreview(){
   if(!state) return;
-  const p = state.profiles[activeWallet];
-  el('name').value = p.name || '';
-  el('bio').value = p.bio || '';
+  const n = el('setupName').value.trim();
+  const b = el('setupBio').value.trim();
+  const av = el('setupAvatar');
+  av.textContent = initialOf(activeWallet, n);
+  av.className = 'avatar lg ' + (activeWallet === 0 ? 'a' : 'b');
+  el('setupWalletBadge').textContent = walletTag(activeWallet) + ' · ' + ethOf(activeWallet) + ' ETH';
+  el('setupPreviewName').textContent = n || 'Tên hiển thị của bạn';
+  el('setupPreviewBio').textContent = b || 'Tiểu sử ngắn sẽ xuất hiện trên hồ sơ của bạn';
+  el('setupPreviewAddr').textContent = state.wallets[activeWallet];
 }
 
-function setBusy(flag){
-  busy = flag;
-  document.querySelectorAll('button').forEach(b => {
-    if(b.classList.contains('tab') || b.classList.contains('btn-ghost')) return;
-    b.disabled = flag;
+function updateEditPreview(){
+  if(!state) return;
+  const n = el('editName').value.trim();
+  const b = el('editBio').value.trim();
+  const av = el('editAvatar');
+  av.textContent = initialOf(activeWallet, n);
+  av.className = 'avatar ' + (activeWallet === 0 ? 'a' : 'b');
+  el('editPreviewName').textContent = n || walletTag(activeWallet);
+  el('editPreviewBio').textContent = b || 'Chưa có tiểu sử';
+  el('editPreviewAddr').textContent = state.wallets[activeWallet];
+}
+
+/* Actions */
+function submitSetupProfile(e){
+  e.preventDefault();
+  run('profile', { name: el('setupName').value.trim(), bio: el('setupBio').value.trim() }, () => {
+    goView('feed');
   });
 }
 
-function switchWallet(idx){
-  activeWallet = idx;
-  if(state){
-    syncProfileInputs();
-    renderAll();
-  }
+function submitEditProfile(e){
+  e.preventDefault();
+  run('profile', { name: el('editName').value.trim(), bio: el('editBio').value.trim() }, () => {
+    closeModal('profileModal');
+  });
 }
 
-function setFilter(f){
-  feedFilter = f;
-  el('tabAll').classList.toggle('active', f === 'all');
-  el('tab0').classList.toggle('active', f === 0);
-  el('tab1').classList.toggle('active', f === 1);
-  renderFeed();
-}
-
-async function copyAddress(){
-  if(!state) return;
-  try{
-    await navigator.clipboard.writeText(state.wallets[activeWallet]);
-    showToast('Đã sao chép địa chỉ ví ' + (activeWallet === 0 ? 'A' : 'B'));
-  }catch{
-    showToast('Không thể sao chép tự động, hãy chọn thủ công.', 'err');
-  }
-}
-
-function handleTweetKey(e){
+function handleComposerKey(e){
   if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){
     e.preventDefault();
-    postTweet();
+    submitTweet();
   }
 }
 
-function saveProfile(){
-  run('profile', { name: el('name').value.trim(), bio: el('bio').value.trim() });
-}
-
-function postTweet(){
-  const content = el('tweetInput').value;
+function submitTweet(){
+  const content = el('composerInput').value;
   run('tweet', { content }, () => {
-    el('tweetInput').value = '';
-    updateComposerCount();
+    el('composerInput').value = '';
+    updateModalByteMeter();
+    closeModal('composerModal');
   });
 }
 
-function refreshState(){
-  run('state');
+function switchToAccount(idx, skipSetup = false){
+  const changed = idx !== activeWallet;
+  activeWallet = idx;
+  activeReply = null;
+  closeModal('switchModal');
+  if(!isRegistered(idx) && !skipSetup){
+    goView('setup');
+    showToast('Chuyển sang ' + walletTag(idx) + ' · Hãy tạo hồ sơ để bắt đầu đăng bài');
+    return;
+  }
+  if(currentView !== 'feed') goView('feed');
+  else renderAll();
+  if(changed){
+    showToast('Đã chuyển sang ' + displayName(idx) + ' (' + walletTag(idx) + ')');
+  }
 }
+
+function setFeedTab(tab){
+  feedTab = tab;
+  renderFeedShell();
+  renderFeedList();
+}
+
+function refreshState(){ run('state'); }
 
 function openReplyBox(targetWallet, tweetId, parentId, label){
   if(activeReply && activeReply.targetWallet === targetWallet && activeReply.tweetId === tweetId && activeReply.parentId === parentId){
@@ -517,58 +1065,26 @@ function openReplyBox(targetWallet, tweetId, parentId, label){
   } else {
     activeReply = { targetWallet, tweetId, parentId, label };
   }
-  renderFeed();
+  renderFeedList();
   if(activeReply){
-    const input = el('inlineReplyInput');
-    if(input) input.focus();
+    const ta = el('inlineReplyInput');
+    if(ta) ta.focus();
   }
 }
 
 function submitInlineReply(){
   if(!activeReply) return;
-  const input = el('inlineReplyInput');
-  const content = input ? input.value : '';
+  const ta = el('inlineReplyInput');
+  const content = ta ? ta.value : '';
   const { targetWallet, tweetId, parentId } = activeReply;
   const action = parentId === null ? 'reply' : 'replyNested';
   const payload = parentId === null
     ? { targetWallet, id: tweetId, content }
     : { targetWallet, id: tweetId, parentId, content };
-  run(action, payload, () => {
-    activeReply = null;
-  });
+  run(action, payload, () => { activeReply = null; });
 }
 
-function renderSidebar(){
-  for(let i = 0; i < 2; i++){
-    const p = state.profiles[i];
-    el('walletBtn' + i).classList.toggle('active', activeWallet === i);
-    el('wAvatar' + i).textContent = initialFor(i);
-    el('wName' + i).textContent = p.name ? p.name : (i === 0 ? 'Ví A' : 'Ví B');
-    el('wSub' + i).textContent = p.name ? 'Ví ' + (i === 0 ? 'A' : 'B') : 'Chưa đăng ký';
-  }
-
-  const cur = state.profiles[activeWallet];
-  const isReg = Boolean(cur.name && cur.name.trim().length > 0);
-  el('regBadge').textContent = isReg ? 'Đã đăng ký' : 'Chưa đăng ký';
-  el('regBadge').className = 'badge ' + (isReg ? 'ok' : 'warn');
-  el('saveProfileBtn').textContent = isReg ? 'Cập nhật hồ sơ' : 'Tạo hồ sơ';
-  el('unregNotice').hidden = isReg;
-  el('address').textContent = state.wallets[activeWallet];
-
-  const myTweets = state.tweets[activeWallet];
-  const totalLikes = myTweets.reduce((sum, t) => sum + Number(t.likes), 0);
-  el('statTweets').textContent = String(myTweets.length);
-  el('statLikes').textContent = String(totalLikes);
-
-  const compAv = el('composerAvatar');
-  compAv.textContent = initialFor(activeWallet);
-  compAv.className = 'avatar lg ' + (activeWallet === 0 ? 'a' : 'b');
-
-  el('count0').textContent = String(state.tweets[0].length);
-  el('count1').textContent = String(state.tweets[1].length);
-  el('countAll').textContent = String(state.tweets[0].length + state.tweets[1].length);
-}
-
+/* SVG Helpers */
 function makeHeartSvg(filled){
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 24 24');
@@ -597,24 +1113,217 @@ function makeReplySvg(){
   return svg;
 }
 
+/* Renderers */
+function renderSelectView(){
+  const grid = el('selectAccountGrid');
+  grid.replaceChildren();
+  for(let i = 0; i < 2; i++){
+    const reg = isRegistered(i);
+    const tweets = state.tweets[i];
+    const likes = tweets.reduce((s, t) => s + Number(t.likes), 0);
+
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'acc-card';
+    card.onclick = () => selectAccountFromWelcome(i);
+
+    const top = document.createElement('div');
+    top.className = 'acc-card-top';
+
+    const idWrap = document.createElement('div');
+    idWrap.className = 'acc-id';
+    const av = document.createElement('div');
+    av.className = 'avatar ' + (i === 0 ? 'a' : 'b');
+    av.textContent = initialOf(i);
+    const idText = document.createElement('div');
+    idText.style.minWidth = '0';
+    const name = document.createElement('span');
+    name.className = 'acc-name';
+    name.textContent = reg ? displayName(i) : walletTag(i);
+    const sub = document.createElement('span');
+    sub.className = 'acc-sub mono';
+    sub.textContent = walletTag(i) + ' · ' + shortAddr(state.wallets[i]);
+    idText.append(name, sub);
+    idWrap.append(av, idText);
+
+    const badge = document.createElement('span');
+    badge.className = 'badge ' + (reg ? 'ok' : 'warn');
+    badge.textContent = reg ? 'Đã có hồ sơ' : 'Chưa tạo hồ sơ';
+    top.append(idWrap, badge);
+
+    const bio = document.createElement('div');
+    bio.className = 'acc-bio';
+    bio.textContent = reg ? (state.profiles[i].bio || 'Đã kích hoạt hồ sơ on-chain') : 'Chưa thiết lập tên hiển thị và tiểu sử.';
+
+    const meta = document.createElement('div');
+    meta.className = 'acc-meta';
+    meta.innerHTML = '';
+    const m1 = document.createElement('div');
+    const l1 = document.createElement('span'); l1.className = 'acc-meta-lbl'; l1.textContent = 'Số dư Ganache';
+    const v1 = document.createElement('span'); v1.className = 'acc-meta-val'; v1.textContent = ethOf(i) + ' ETH';
+    m1.append(l1, v1);
+
+    const m2 = document.createElement('div');
+    const l2 = document.createElement('span'); l2.className = 'acc-meta-lbl'; l2.textContent = 'Hoạt động';
+    const v2 = document.createElement('span'); v2.className = 'acc-meta-val'; v2.textContent = tweets.length + ' bài · ' + likes + ' thích';
+    m2.append(l2, v2);
+    meta.append(m1, m2);
+
+    const cta = document.createElement('div');
+    cta.className = 'acc-cta';
+    const ctaText = document.createElement('span');
+    ctaText.textContent = reg ? 'Vào Newsfeed ngay' : 'Chọn & tạo hồ sơ';
+    const arrow = document.createElement('span');
+    arrow.textContent = '→';
+    cta.append(ctaText, arrow);
+
+    card.append(top, bio, meta, cta);
+    grid.append(card);
+  }
+
+  const cBox = el('selectContracts');
+  cBox.replaceChildren();
+  if(state.contracts){
+    for(const [label, addr] of [['Profile', state.contracts.profile], ['Twitter', state.contracts.twitter]]){
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'contract-chip mono';
+      chip.textContent = label + ': ' + shortAddr(addr);
+      chip.title = 'Nhấn để sao chép địa chỉ hợp đồng ' + label;
+      chip.onclick = () => copyText(addr, 'Đã sao chép địa chỉ contract ' + label);
+      cBox.append(chip);
+    }
+  }
+}
+
+function renderSwitchModalList(){
+  const list = el('switchAccountList');
+  list.replaceChildren();
+  for(let i = 0; i < 2; i++){
+    const reg = isRegistered(i);
+    const isCur = i === activeWallet;
+    const tweets = state.tweets[i].length;
+
+    const row = document.createElement('div');
+    row.className = 'switch-row' + (isCur ? ' current' : '');
+    row.onclick = () => switchToAccount(i, false);
+
+    const av = document.createElement('div');
+    av.className = 'avatar ' + (i === 0 ? 'a' : 'b');
+    av.textContent = initialOf(i);
+
+    const main = document.createElement('div');
+    main.className = 'switch-row-main';
+    const top = document.createElement('div');
+    top.className = 'switch-row-top';
+    const name = document.createElement('strong');
+    name.textContent = reg ? displayName(i) : walletTag(i);
+    const b1 = document.createElement('span');
+    b1.className = 'badge ' + (reg ? 'ok' : 'warn');
+    b1.textContent = reg ? 'Đã đăng ký' : 'Chưa hồ sơ';
+    top.append(name, b1);
+    if(isCur){
+      const curB = document.createElement('span');
+      curB.className = 'badge info';
+      curB.textContent = 'Đang dùng';
+      top.append(curB);
+    }
+
+    const sub = document.createElement('div');
+    sub.className = 'switch-row-sub';
+    const s1 = document.createElement('span'); s1.className = 'mono'; s1.textContent = walletTag(i) + ' · ' + shortAddr(state.wallets[i]);
+    const s2 = document.createElement('span'); s2.textContent = ethOf(i) + ' ETH · ' + tweets + ' bài viết';
+    sub.append(s1, s2);
+    main.append(top, sub);
+
+    row.append(av, main);
+
+    if(!reg && !isCur){
+      const skip = document.createElement('button');
+      skip.type = 'button';
+      skip.className = 'btn btn-ghost btn-sm';
+      skip.textContent = 'Xem feed luôn';
+      skip.title = 'Chuyển sang ví này mà không tạo hồ sơ (để test lỗi contract)';
+      skip.onclick = e => { e.stopPropagation(); switchToAccount(i, true); };
+      row.append(skip);
+    }
+
+    list.append(row);
+  }
+}
+
+function renderFeedShell(){
+  const reg = isRegistered(activeWallet);
+  const myTweets = state.tweets[activeWallet];
+  const myLikes = myTweets.reduce((s, t) => s + Number(t.likes), 0);
+  const totalTweets = state.tweets[0].length + state.tweets[1].length;
+
+  el('navBlockText').textContent = 'Ganache · Block #' + (state.blockNumber ?? 0);
+  el('navCountAll').textContent = String(totalTweets);
+  el('navCountMine').textContent = String(myTweets.length);
+  el('navAll').classList.toggle('active', feedTab === 'all');
+  el('navMine').classList.toggle('active', feedTab === 'mine');
+
+  el('feedHeading').textContent = feedTab === 'mine' ? 'Bài viết của tôi' : 'Newsfeed';
+  el('tabAll').classList.toggle('active', feedTab === 'all');
+  el('tab0').classList.toggle('active', feedTab === 0 || (feedTab === 'mine' && activeWallet === 0));
+  el('tab1').classList.toggle('active', feedTab === 1 || (feedTab === 'mine' && activeWallet === 1));
+  el('tabLabel0').textContent = displayName(0);
+  el('tabLabel1').textContent = displayName(1);
+  el('countAll').textContent = String(totalTweets);
+  el('count0').textContent = String(state.tweets[0].length);
+  el('count1').textContent = String(state.tweets[1].length);
+
+  // Left dock
+  const dockAv = el('dockAvatar');
+  dockAv.textContent = initialOf(activeWallet);
+  dockAv.className = 'avatar sm ' + (activeWallet === 0 ? 'a' : 'b');
+  el('dockName').textContent = displayName(activeWallet);
+  el('dockSub').textContent = walletTag(activeWallet) + ' · ' + shortAddr(state.wallets[activeWallet]);
+  el('mobileSwitchBtn').textContent = displayName(activeWallet) + ' ⇄';
+
+  // Quick post & unreg banner
+  el('feedUnregBanner').hidden = reg;
+  const qpAv = el('quickPostAvatar');
+  qpAv.textContent = initialOf(activeWallet);
+  qpAv.className = 'avatar ' + (activeWallet === 0 ? 'a' : 'b');
+  el('quickPostPlaceholder').textContent = reg
+    ? displayName(activeWallet) + ' ơi, bạn đang nghĩ gì trên blockchain?'
+    : 'Bấm để đăng bài (cần tạo hồ sơ trước khi gửi giao dịch)…';
+
+  // Right profile summary
+  const rAv = el('rightAvatar');
+  rAv.textContent = initialOf(activeWallet);
+  rAv.className = 'avatar ' + (activeWallet === 0 ? 'a' : 'b');
+  el('rightRegBadge').textContent = reg ? 'Đã đăng ký' : 'Chưa có hồ sơ';
+  el('rightRegBadge').className = 'badge ' + (reg ? 'ok' : 'warn');
+  el('rightName').textContent = displayName(activeWallet);
+  el('rightBio').textContent = state.profiles[activeWallet].bio || (reg ? 'Chưa có tiểu sử' : 'Chưa thiết lập hồ sơ on-chain');
+  el('rightAddr').textContent = shortAddr(state.wallets[activeWallet]);
+  el('rightTweets').textContent = String(myTweets.length);
+  el('rightLikes').textContent = String(myLikes);
+  el('rightEth').textContent = ethOf(activeWallet);
+}
+
 function renderInlineReplyForm(){
   const wrap = document.createElement('div');
   wrap.className = 'inline-reply-box';
 
   const head = document.createElement('div');
-  head.className = 'inline-reply-target';
+  head.className = 'inline-reply-head';
   const lbl = document.createElement('span');
-  lbl.textContent = 'Trả lời ' + activeReply.label + ' bằng ' + walletLabel(activeWallet);
+  lbl.textContent = 'Trả lời ' + activeReply.label + ' bằng ' + displayName(activeWallet);
   const cancel = document.createElement('button');
   cancel.type = 'button';
   cancel.className = 'btn-ghost';
+  cancel.style.padding = '3px 8px';
   cancel.textContent = 'Hủy';
-  cancel.onclick = () => { activeReply = null; renderFeed(); };
+  cancel.onclick = () => { activeReply = null; renderFeedList(); };
   head.append(lbl, cancel);
 
   const ta = document.createElement('textarea');
   ta.id = 'inlineReplyInput';
-  ta.placeholder = 'Nhập nội dung phản hồi…';
+  ta.placeholder = 'Viết phản hồi của bạn…';
 
   const foot = document.createElement('div');
   foot.className = 'composer-foot';
@@ -646,14 +1355,15 @@ function renderInlineReplyForm(){
   return wrap;
 }
 
-function renderFeed(){
-  const feed = el('feed');
-  feed.replaceChildren();
+function renderFeedList(){
+  const list = el('feedList');
+  list.replaceChildren();
   if(!state) return;
 
+  const filterIdx = feedTab === 'mine' ? activeWallet : feedTab;
   const items = [];
   for(let w = 0; w < 2; w++){
-    if(feedFilter !== 'all' && feedFilter !== w) continue;
+    if(filterIdx !== 'all' && filterIdx !== w) continue;
     for(const t of state.tweets[w]){
       items.push({ walletIdx: w, tweet: t });
     }
@@ -663,13 +1373,21 @@ function renderFeed(){
   if(!items.length){
     const empty = document.createElement('div');
     empty.className = 'empty-state';
-    empty.append(makeReplySvg());
+    const svg = makeReplySvg();
+    svg.setAttribute('width', '38');
+    svg.setAttribute('height', '38');
+    svg.style.color = 'var(--text-3)';
     const h = document.createElement('h3');
-    h.textContent = 'Chưa có bài viết nào';
+    h.textContent = 'Chưa có bài viết nào trên Newsfeed';
     const p = document.createElement('p');
-    p.textContent = 'Tạo hồ sơ rồi đăng tweet đầu tiên của bạn lên blockchain Ganache.';
-    empty.append(h, p);
-    feed.append(empty);
+    p.textContent = 'Hãy đăng bài viết đầu tiên lên smart contract Twitter của bạn.';
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'btn btn-primary';
+    btn.textContent = '+ Đăng feed đầu tiên';
+    btn.onclick = openComposerModal;
+    empty.append(svg, h, p, btn);
+    list.append(empty);
     return;
   }
 
@@ -682,66 +1400,63 @@ function renderFeed(){
 
     const av = document.createElement('div');
     av.className = 'avatar ' + (walletIdx === 0 ? 'a' : 'b');
-    av.textContent = initialFor(walletIdx);
+    av.textContent = initialOf(walletIdx);
 
     const main = document.createElement('div');
     main.className = 'tweet-main';
 
     const header = document.createElement('div');
     header.className = 'tweet-header';
-    const authorGroup = document.createElement('div');
-    authorGroup.className = 'author-group';
 
+    const authorLine = document.createElement('div');
+    authorLine.className = 'author-line';
     const name = document.createElement('span');
     name.className = 'author-name';
-    name.textContent = walletLabel(walletIdx);
-
+    name.textContent = displayName(walletIdx);
+    const wTag = document.createElement('span');
+    wTag.className = 'wallet-tag';
+    wTag.textContent = walletTag(walletIdx);
     const handle = document.createElement('span');
-    handle.className = 'handle';
+    handle.className = 'handle mono';
     handle.textContent = shortAddr(state.wallets[walletIdx]);
-
     const idBadge = document.createElement('span');
     idBadge.className = 'tweet-id';
-    idBadge.textContent = 'ID #' + tweet.id;
-
-    authorGroup.append(name, handle, idBadge);
+    idBadge.textContent = '#' + tweet.id;
+    authorLine.append(name, wTag, handle, idBadge);
 
     const time = document.createElement('span');
     time.className = 'tweet-time';
     time.textContent = formatTime(tweet.timestamp);
+    header.append(authorLine, time);
 
-    header.append(authorGroup, time);
-
-    const content = document.createElement('div');
-    content.className = 'tweet-text';
-    content.textContent = tweet.content;
+    const text = document.createElement('div');
+    text.className = 'tweet-text';
+    text.textContent = tweet.content;
 
     const actions = document.createElement('div');
     actions.className = 'action-bar';
 
-    const hasLiked = Boolean(tweet.likedBy?.[activeWallet]);
+    const liked = Boolean(tweet.likedBy?.[activeWallet]);
     const likeBtn = document.createElement('button');
     likeBtn.type = 'button';
-    likeBtn.className = 'act-btn like' + (hasLiked ? ' liked' : '');
+    likeBtn.className = 'act-btn like' + (liked ? ' liked' : '');
     likeBtn.disabled = busy;
-    likeBtn.title = hasLiked ? 'Bỏ thích tweet này' : 'Thích tweet này';
-    likeBtn.append(makeHeartSvg(hasLiked), document.createTextNode(tweet.likes));
-    likeBtn.onclick = () => run(hasLiked ? 'unlike' : 'like', { targetWallet: walletIdx, id: tweet.id });
+    likeBtn.title = liked ? 'Bỏ thích bài viết này' : 'Thích bài viết này';
+    likeBtn.append(makeHeartSvg(liked), document.createTextNode(tweet.likes));
+    likeBtn.onclick = () => run(liked ? 'unlike' : 'like', { targetWallet: walletIdx, id: tweet.id });
 
-    const isTweetReplyOpen = activeReply && activeReply.targetWallet === walletIdx && activeReply.tweetId === tweet.id && activeReply.parentId === null;
+    const isReplyOpen = activeReply && activeReply.targetWallet === walletIdx && activeReply.tweetId === tweet.id && activeReply.parentId === null;
     const replyBtn = document.createElement('button');
     replyBtn.type = 'button';
-    replyBtn.className = 'act-btn reply-btn' + (isTweetReplyOpen ? ' open' : '');
+    replyBtn.className = 'act-btn reply-btn' + (isReplyOpen ? ' open' : '');
     replyBtn.disabled = busy;
     replyBtn.append(makeReplySvg(), document.createTextNode(String(tweet.replies.length) + ' · Trả lời'));
-    replyBtn.onclick = () => openReplyBox(walletIdx, tweet.id, null, 'tweet #' + tweet.id + ' của ' + walletLabel(walletIdx));
+    replyBtn.onclick = () => openReplyBox(walletIdx, tweet.id, null, 'bài viết #' + tweet.id + ' của ' + displayName(walletIdx));
 
     actions.append(likeBtn, replyBtn);
-    main.append(header, content, actions);
+    main.append(header, text, actions);
 
-    if(isTweetReplyOpen){
-      main.append(renderInlineReplyForm());
-    }
+    if(isReplyOpen) main.append(renderInlineReplyForm());
 
     if(tweet.replies.length){
       const repliesBox = document.createElement('div');
@@ -753,8 +1468,8 @@ function renderFeed(){
         rItem.className = 'reply-item' + (r.isNested ? ' nested' : '');
 
         const rAv = document.createElement('div');
-        rAv.className = 'avatar sm ' + (rIdx === 1 ? 'b' : 'a');
-        rAv.textContent = rIdx >= 0 ? initialFor(rIdx) : '?';
+        rAv.className = 'avatar xs ' + (rIdx === 1 ? 'b' : 'a');
+        rAv.textContent = rIdx >= 0 ? initialOf(rIdx) : '?';
 
         const rBody = document.createElement('div');
         rBody.className = 'reply-content';
@@ -762,9 +1477,9 @@ function renderFeed(){
         const rHead = document.createElement('div');
         rHead.className = 'reply-head';
         const rName = document.createElement('strong');
-        rName.textContent = rIdx >= 0 ? walletLabel(rIdx) : shortAddr(r.author);
+        rName.textContent = rIdx >= 0 ? displayName(rIdx) : shortAddr(r.author);
         const rAddr = document.createElement('span');
-        rAddr.className = 'handle';
+        rAddr.className = 'handle mono';
         rAddr.textContent = '#' + r.index + ' · ' + shortAddr(r.author);
         rHead.append(rName, rAddr);
         if(r.isNested){
@@ -782,18 +1497,18 @@ function renderFeed(){
         rText.className = 'reply-text';
         rText.textContent = r.content;
 
-        const rAction = document.createElement('button');
-        rAction.type = 'button';
-        rAction.className = 'btn-ghost';
-        rAction.textContent = 'Trả lời';
-        rAction.onclick = () => openReplyBox(walletIdx, tweet.id, r.index, 'phản hồi #' + r.index);
+        const rAct = document.createElement('button');
+        rAct.type = 'button';
+        rAct.className = 'btn-ghost';
+        rAct.style.padding = '3px 8px';
+        rAct.style.fontSize = '12px';
+        rAct.textContent = 'Trả lời';
+        rAct.onclick = () => openReplyBox(walletIdx, tweet.id, r.index, 'phản hồi #' + r.index);
 
-        rBody.append(rHead, rText, rAction);
+        rBody.append(rHead, rText, rAct);
 
         const isNestedOpen = activeReply && activeReply.targetWallet === walletIdx && activeReply.tweetId === tweet.id && activeReply.parentId === r.index;
-        if(isNestedOpen){
-          rBody.append(renderInlineReplyForm());
-        }
+        if(isNestedOpen) rBody.append(renderInlineReplyForm());
 
         rItem.append(rAv, rBody);
         repliesBox.append(rItem);
@@ -804,25 +1519,37 @@ function renderFeed(){
 
     row.append(av, main);
     card.append(row);
-    feed.append(card);
+    list.append(card);
   }
 }
 
 function renderAll(){
-  renderSidebar();
-  renderFeed();
-  updateComposerCount();
-  el('netDot').className = 'dot';
-  el('netText').textContent = 'Ganache · Block #' + (state.blockNumber ?? 0);
+  if(!state) return;
+  const netLabel = 'Ganache · Block #' + (state.blockNumber ?? 0);
+  el('selectNetDot').className = 'dot';
+  el('selectNetText').textContent = netLabel;
+  el('setupNetDot').className = 'dot';
+  el('setupNetText').textContent = netLabel;
+
+  renderSelectView();
+  if(currentView === 'setup') updateSetupPreview();
+  renderFeedShell();
+  renderFeedList();
+  renderLogs();
 }
 
+function setBusy(flag){
+  busy = flag;
+  el('setupSubmitBtn').disabled = flag;
+  el('modalPostBtn').disabled = flag;
+  el('editSaveBtn').disabled = flag;
+  document.querySelectorAll('.act-btn').forEach(b => { b.disabled = flag; });
+}
+
+/* API */
 async function run(action, data = {}, onSuccess){
   const actingWallet = activeWallet;
   setBusy(true);
-  if(action === 'state'){
-    el('netDot').className = 'dot loading';
-    el('netText').textContent = 'Đang đồng bộ…';
-  }
   try{
     const response = await fetch('/api', {
       method: 'POST',
@@ -842,29 +1569,32 @@ async function run(action, data = {}, onSuccess){
     state = s;
     if(onSuccess) onSuccess();
     renderAll();
-    if(firstLoad || (action === 'profile' && actingWallet === activeWallet)){
-      syncProfileInputs();
-    }
     if(action === 'state'){
       if(firstLoad) pushLog('ok', 'Đã kết nối Ganache', 'Sẵn sàng · Block #' + (s.blockNumber ?? 0));
     } else {
-      const label = (ACTION_LABELS[action] || action) + ' (' + walletLabel(actingWallet) + ')';
+      const label = (ACTION_LABELS[action] || action) + ' (' + displayName(actingWallet) + ')';
       pushLog('ok', label, 'Block #' + (s.block ?? s.blockNumber ?? 0));
       showToast(label + ' · Block #' + (s.block ?? 0), 'ok');
     }
   }catch(e){
     const msg = e.message || String(e);
     if(!state){
-      el('netDot').className = 'dot err';
-      el('netText').textContent = 'Mất kết nối';
-    } else {
-      el('netDot').className = 'dot';
-    }
-    if(e.code === 'USER_NOT_REGISTERED' || msg.includes('USER NOT REGISTERED') || e.code === 'EMPTY_DISPLAY_NAME'){
-      highlightProfileCard();
+      el('selectNetDot').className = 'dot err';
+      el('selectNetText').textContent = 'Không kết nối được server';
     }
     pushLog('err', 'Lỗi · ' + (ACTION_LABELS[action] || action), msg);
-    showToast(msg, 'err');
+    const needProfile = e.code === 'USER_NOT_REGISTERED' || msg.includes('USER NOT REGISTERED');
+    showToast(
+      msg,
+      'err',
+      needProfile && currentView === 'feed'
+        ? { label: 'Tạo hồ sơ ngay', onClick: () => { closeModal('composerModal'); goView('setup'); } }
+        : null
+    );
+    if(e.code === 'EMPTY_DISPLAY_NAME'){
+      if(currentView === 'setup') el('setupName').focus();
+      else if(!el('profileModal').hidden) el('editName').focus();
+    }
   }finally{
     setBusy(false);
   }

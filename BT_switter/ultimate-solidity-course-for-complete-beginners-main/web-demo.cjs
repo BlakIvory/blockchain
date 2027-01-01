@@ -4,7 +4,7 @@ const solc = require('solc');
 const ganache = require('ganache');
 const { ethers } = require('ethers');
 const rpc = ganache.provider({logging:{quiet:true},wallet:{totalAccounts:2}});
-const provider = new ethers.BrowserProvider(rpc);
+const provider = new ethers.BrowserProvider(rpc, undefined, { cacheTimeout: -1 });
 let wallets, profile, twitter;
 function compile(file, name) {
   const input = {language:'Solidity',sources:{[file]:{content:fs.readFileSync('Exercises/'+file,'utf8')}},
@@ -39,8 +39,29 @@ function parseWalletIndex(val, fallback) {
   if(val!==0 && val!==1) throw Error('Ví không hợp lệ');
   return val;
 }
+function extractRevertReason(e) {
+  const candidates = [
+    e?.reason,
+    e?.info?.error?.data?.reason,
+    e?.info?.error?.message,
+    e?.error?.data?.reason,
+    e?.error?.message,
+    e?.shortMessage,
+    e?.message
+  ];
+  for(const c of candidates) {
+    if(typeof c === 'string' && c.trim() && c !== 'missing revert data') return c.trim();
+  }
+  const dataObj = e?.info?.error?.data;
+  if(dataObj && typeof dataObj === 'object') {
+    for(const v of Object.values(dataObj)) {
+      if(v && typeof v === 'object' && typeof v.reason === 'string' && v.reason.trim()) return v.reason.trim();
+    }
+  }
+  return String(e?.shortMessage || e?.message || 'Giao dịch thất bại');
+}
 function formatError(e, reqBody) {
-  const raw = String(e.reason || e.shortMessage || e.message || 'Giao dịch thất bại');
+  const raw = extractRevertReason(e);
   const walletIdx = (reqBody?.wallet === 0 || reqBody?.wallet === 1) ? reqBody.wallet : 0;
   const walletName = walletIdx === 0 ? 'Ví A' : 'Ví B';
   const addr = wallets?.[walletIdx]?.address || '';
@@ -51,7 +72,7 @@ function formatError(e, reqBody) {
     return {
       code: 'USER_NOT_REGISTERED',
       reason: 'USER NOT REGISTERED',
-      error: `${walletName}${addrPart} chưa tạo hồ sơ nên không thể ${actionLabel}. Hãy nhập "Tên hiển thị" và bấm "Tạo hồ sơ" ở cột bên trái trước. (Contract revert: USER NOT REGISTERED)`
+      error: `${walletName}${addrPart} chưa tạo hồ sơ nên không thể ${actionLabel}. Hãy thiết lập hồ sơ (nhập "Tên hiển thị" và lưu) trước khi tiếp tục. (Contract revert: USER NOT REGISTERED)`
     };
   }
   if(raw.includes('Tweet is too long bro!')) {
@@ -126,6 +147,12 @@ async function handle(body) {
   const walletAddrs=wallets.map(w=>w.address);
   const maxTweetLength=Number(await twitter.MAX_TWEET_LENGTH());
   const blockNumber=receipt?.blockNumber ?? await provider.getBlockNumber();
+  const [balancesRaw, profileAddr, twitterAddr] = await Promise.all([
+    Promise.all(walletAddrs.map(addr => provider.getBalance(addr))),
+    profile.getAddress(),
+    twitter.getAddress()
+  ]);
+  const balances=balancesRaw.map(b => Number(ethers.formatEther(b)).toFixed(4));
   const profiles=[], tweets=[];
   for(const addr of walletAddrs) {
     const pr=await profile.getProfile(addr);
@@ -158,6 +185,8 @@ async function handle(body) {
     version:2,
     maxTweetLength,
     wallets:walletAddrs,
+    balances,
+    contracts:{profile:profileAddr,twitter:twitterAddr},
     profiles,
     tweets,
     block:receipt?.blockNumber ?? null,
