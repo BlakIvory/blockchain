@@ -1,1 +1,28 @@
-@echo off\r\ncd /d "%~dp0"\r\ntitle Solidity Demo\r\nwhere node >nul 2>nul\r\nif errorlevel 1 (\r\n  echo Node.js is required. Install Node.js and try again.\r\n  pause\r\n  exit /b 1\r\n)\r\nif not exist "node_modules\solc\index.js" (\r\n  echo Installing dependencies...\r\n  call npm.cmd ci\r\n  if errorlevel 1 (\r\n    echo Dependency installation failed.\r\n    pause\r\n    exit /b 1\r\n  )\r\n)\r\necho Starting Solidity demo...\r\necho Keep this window open while using the demo.\r\necho Press Ctrl+C or close this window to stop.\r\nnode web-demo.cjs --open\r\nif errorlevel 1 (\r\n  echo.\r\n  echo Demo could not start. Check the message above.\r\n  echo If port 3000 is in use, close the previous demo window first.\r\n  pause\r\n)
+@echo off
+cd /d "%~dp0"
+title Solidity Demo
+where node >nul 2>nul
+if errorlevel 1 (
+  echo Node.js is required. Install Node.js and try again.
+  pause
+  exit /b 1
+)
+if not exist "node_modules\solc\index.js" (
+  echo Installing dependencies...
+  call npm.cmd ci
+  if errorlevel 1 (
+    echo Dependency installation failed.
+    pause
+    exit /b 1
+  )
+)
+echo Starting Solidity demo...
+echo Keep this window open while using the demo.
+echo Press Ctrl+C or close this window to stop.
+node web-demo.cjs --open
+if errorlevel 1 (
+  echo.
+  echo Demo could not start. Check the message above.
+  echo If port 3000 is in use, close the previous demo window first.
+  pause
+)

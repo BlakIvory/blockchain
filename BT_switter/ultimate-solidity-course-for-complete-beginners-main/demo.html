@@ -2,116 +2,874 @@
 <html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Demo Solidity</title>
+<title>Twitter · Demo Blockchain</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101827;color:#e5edf8;font:16px system-ui,sans-serif}main{max-width:900px;margin:35px auto;padding:0 20px}h1{margin-bottom:4px}p{color:#a9bbd2}section{background:#1b293d;border:1px solid #334760;border-radius:14px;padding:20px;margin:16px 0}h2{font-size:20px;margin-top:0}label{display:block;margin:10px 0 5px}input,select,button{font:inherit;border-radius:8px;padding:10px;border:1px solid #536780;background:#101827;color:inherit}input{width:100%}button{background:#2563eb;border:0;cursor:pointer;margin:10px 0}button:disabled{opacity:.5;cursor:wait}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.result{color:#7dd3fc;font-size:30px;font-weight:700}pre{white-space:pre-wrap;overflow-wrap:anywhere;color:#a7f3d0}small{color:#a9bbd2;overflow-wrap:anywhere}.tweet{padding:8px;border-bottom:1px solid #334760;overflow-wrap:anywhere}@media(max-width:650px){.grid{grid-template-columns:1fr}}
+:root{
+  --bg:#0b1120;
+  --surface:#121b2e;
+  --surface-2:#18233a;
+  --surface-hover:#1e2c47;
+  --border:#23324d;
+  --border-strong:#314669;
+  --text:#eaf1fb;
+  --text-2:#9eb1cc;
+  --text-3:#6f84a3;
+  --accent:#1d9bf0;
+  --accent-hover:#1a8cd8;
+  --accent-soft:rgba(29,155,240,.14);
+  --like:#f43f5e;
+  --like-soft:rgba(244,63,94,.14);
+  --ok:#22c55e;
+  --ok-soft:rgba(34,197,94,.14);
+  --warn:#f59e0b;
+  --warn-soft:rgba(245,158,11,.13);
+  --wallet-a:#38bdf8;
+  --wallet-b:#a78bfa;
+  --radius:16px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:radial-gradient(1200px 500px at 15% -10%,rgba(29,155,240,.12),transparent 60%),radial-gradient(900px 420px at 90% 0%,rgba(167,139,250,.1),transparent 55%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;min-height:100vh}
+button,input,textarea{font:inherit;color:inherit}
 
-main{max-width:1440px}
-.workspace{display:grid;grid-template-columns:minmax(340px,1fr) minmax(320px,1fr);gap:24px;align-items:start}
-.controls,.monitor{min-width:0}
-.monitor{position:sticky;top:16px}
-.controls section:first-child,.monitor section:first-child{margin-top:0}
-.monitor .grid{gap:12px}
-#log{max-height:280px;overflow:auto}
-@media(max-width:850px){.workspace{grid-template-columns:1fr;gap:0}.monitor{position:static}}
+/* Top bar */
+.topbar{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);background:rgba(11,17,32,.82);border-bottom:1px solid var(--border)}
+.topbar-inner{max-width:1180px;margin:0 auto;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.logo{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#1d9bf0,#3b82f6);color:#fff;flex-shrink:0;box-shadow:0 4px 16px rgba(29,155,240,.3)}
+.brand-text{display:flex;flex-direction:column;line-height:1.15}
+.brand-title{font-weight:700;font-size:16px;letter-spacing:-.01em}
+.brand-sub{font-size:12px;color:var(--text-3)}
+.net-pill{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:12.5px;color:var(--text-2);white-space:nowrap}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px rgba(34,197,94,.2)}
+.dot.loading{background:var(--warn);box-shadow:0 0 0 3px rgba(245,158,11,.2)}
+.dot.err{background:var(--like);box-shadow:0 0 0 3px rgba(244,63,94,.2)}
+
+/* Layout */
+.layout{max-width:1180px;margin:22px auto 48px;padding:0 20px;display:grid;grid-template-columns:340px minmax(0,1fr);gap:22px;align-items:start}
+.sidebar{display:flex;flex-direction:column;gap:16px;position:sticky;top:76px}
+.main-col{display:flex;flex-direction:column;gap:16px;min-width:0}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;box-shadow:0 8px 28px rgba(0,0,0,.18);transition:border-color .2s,box-shadow .2s}
+.card.attention{border-color:var(--warn);box-shadow:0 0 0 3px rgba(245,158,11,.22),0 8px 28px rgba(0,0,0,.18)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card-title{font-size:15px;font-weight:700;margin:0;letter-spacing:-.01em}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600;border:1px solid transparent}
+.badge.ok{background:var(--ok-soft);color:#86efac;border-color:rgba(34,197,94,.25)}
+.badge.warn{background:var(--warn-soft);color:#fcd34d;border-color:rgba(245,158,11,.25)}
+.badge.info{background:var(--accent-soft);color:#7dd3fc;border-color:rgba(29,155,240,.25)}
+
+/* Wallet switcher */
+.wallet-switch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.wallet-btn{display:flex;align-items:center;gap:9px;padding:9px 10px;border-radius:12px;border:1px solid var(--border);background:var(--surface-2);cursor:pointer;text-align:left;transition:all .15s;min-width:0}
+.wallet-btn:hover:not(:disabled){background:var(--surface-hover);border-color:var(--border-strong)}
+.wallet-btn.active{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px rgba(29,155,240,.25)}
+.wallet-btn-info{display:flex;flex-direction:column;min-width:0}
+.wallet-btn-name{font-size:13.5px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wallet-btn-sub{font-size:11.5px;color:var(--text-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* Avatars */
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px;color:#08111f;flex-shrink:0;user-select:none}
+.avatar.sm{width:30px;height:30px;font-size:12px}
+.avatar.lg{width:46px;height:46px;font-size:17px}
+.avatar.a{background:linear-gradient(135deg,#38bdf8,#0ea5e9)}
+.avatar.b{background:linear-gradient(135deg,#c4b5fd,#8b5cf6)}
+
+/* Profile summary */
+.addr-row{display:flex;align-items:center;justify-content:space-between;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:7px 10px;margin-bottom:12px}
+.addr-text{font:12px/1.3 ui-monospace,Consolas,monospace;color:var(--text-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.stat{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:8px 10px}
+.stat-val{font-size:18px;font-weight:700;line-height:1.15}
+.stat-lbl{font-size:11.5px;color:var(--text-3);margin-top:2px}
+
+/* Form fields */
+.field{margin-bottom:10px}
+.field label{display:block;font-size:12.5px;font-weight:500;color:var(--text-2);margin-bottom:5px}
+input[type="text"],input:not([type]),textarea{width:100%;background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:9px 12px;color:var(--text);transition:border-color .15s,box-shadow .15s}
+input:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px rgba(29,155,240,.18)}
+textarea{resize:vertical;min-height:82px;line-height:1.45}
+.inline-reply-box textarea{min-height:58px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:999px;padding:8px 16px;font-size:13.5px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-primary{background:var(--accent);color:#fff}
+.btn-primary:hover:not(:disabled){background:var(--accent-hover)}
+.btn-secondary{background:var(--surface-2);color:var(--text);border:1px solid var(--border)}
+.btn-secondary:hover:not(:disabled){background:var(--surface-hover);border-color:var(--border-strong)}
+.btn-ghost{background:transparent;color:var(--text-2);padding:5px 9px;border-radius:8px;font-size:12.5px;font-weight:500}
+.btn-ghost:hover:not(:disabled){background:var(--surface-hover);color:var(--text)}
+.btn-full{width:100%}
+.btn-sm{padding:6px 12px;font-size:12.5px}
+
+/* Composer */
+.composer-wrap{display:flex;gap:12px;align-items:flex-start}
+.composer-body{flex:1;min-width:0}
+.composer-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;flex-wrap:wrap}
+.byte-info{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-3)}
+.byte-info.over{color:#fda4af;font-weight:600}
+.byte-ring{width:18px;height:18px;border-radius:50%;background:conic-gradient(var(--accent) calc(var(--pct,0)*1%),var(--border) 0);position:relative;flex-shrink:0}
+.byte-ring::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--surface)}
+.byte-ring.warn{background:conic-gradient(var(--warn) calc(var(--pct,0)*1%),var(--border) 0)}
+.byte-ring.over{background:conic-gradient(var(--like) 100%,var(--border) 0)}
+.notice{display:flex;align-items:center;gap:9px;padding:10px 12px;border-radius:10px;background:var(--warn-soft);border:1px solid rgba(245,158,11,.28);color:#fde68a;font-size:13px;margin-bottom:12px}
+
+/* Feed header & tabs */
+.feed-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:0 2px}
+.tabs{display:inline-flex;gap:4px;background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:4px}
+.tab{border:0;background:transparent;color:var(--text-2);padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--accent-soft);color:#7dd3fc}
+
+/* Tweet cards */
+.feed{display:flex;flex-direction:column;gap:12px}
+.tweet-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;transition:border-color .15s}
+.tweet-card:hover{border-color:var(--border-strong)}
+.tweet-row{display:flex;gap:12px;align-items:flex-start}
+.tweet-main{flex:1;min-width:0}
+.tweet-header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.author-group{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.author-name{font-weight:700;font-size:14.5px}
+.handle{font:12px/1 ui-monospace,Consolas,monospace;color:var(--text-3)}
+.tweet-id{font-size:11.5px;font-weight:600;color:var(--text-3);background:var(--bg);border:1px solid var(--border);padding:2px 7px;border-radius:999px}
+.tweet-time{font-size:12px;color:var(--text-3)}
+.tweet-text{margin:8px 0 10px;font-size:15.5px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Tweet action bar */
+.action-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.act-btn{display:inline-flex;align-items:center;gap:6px;border:1px solid transparent;background:transparent;color:var(--text-2);padding:5px 10px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s}
+.act-btn:hover:not(:disabled){background:var(--surface-hover);color:var(--text)}
+.act-btn.like:hover:not(:disabled){background:var(--like-soft);color:#fda4af}
+.act-btn.like.liked{color:var(--like);background:var(--like-soft);border-color:rgba(244,63,94,.25)}
+.act-btn.reply-btn:hover:not(:disabled),.act-btn.reply-btn.open{background:var(--accent-soft);color:#7dd3fc}
+.act-btn svg{width:16px;height:16px;flex-shrink:0}
+.act-btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Replies */
+.replies{margin-top:12px;padding-top:10px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:8px}
+.reply-item{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;background:var(--bg);border:1px solid var(--border);border-radius:12px}
+.reply-item.nested{margin-left:24px;border-left:2px solid var(--accent)}
+.reply-content{flex:1;min-width:0}
+.reply-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px}
+.reply-tag{font-size:11px;color:#7dd3fc;background:var(--accent-soft);padding:1px 6px;border-radius:6px;font-weight:600}
+.reply-text{margin:4px 0 4px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* Inline reply box */
+.inline-reply-box{margin-top:10px;padding:12px;border-radius:12px;background:var(--surface-2);border:1px solid var(--border-strong)}
+.inline-reply-target{font-size:12.5px;color:#7dd3fc;margin-bottom:7px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+
+/* Empty state */
+.empty-state{background:var(--surface);border:1px dashed var(--border-strong);border-radius:var(--radius);padding:42px 24px;text-align:center;color:var(--text-2)}
+.empty-state svg{width:40px;height:40px;color:var(--text-3);margin-bottom:10px}
+.empty-state h3{margin:0 0 6px;color:var(--text);font-size:16px}
+.empty-state p{margin:0;font-size:13.5px;color:var(--text-3)}
+
+/* Activity log */
+.log-list{display:flex;flex-direction:column;gap:7px;max-height:250px;overflow:auto;padding-right:2px}
+.log-item{display:flex;gap:8px;align-items:flex-start;padding:8px 10px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-size:12.5px;line-height:1.4}
+.log-item.ok{border-color:rgba(34,197,94,.22)}
+.log-item.err{border-color:rgba(244,63,94,.3);background:rgba(244,63,94,.06)}
+.log-icon{font-weight:700;flex-shrink:0;margin-top:1px}
+.log-item.ok .log-icon{color:#4ade80}
+.log-item.err .log-icon{color:#fb7185}
+.log-body{flex:1;min-width:0;overflow-wrap:anywhere}
+.log-meta{color:var(--text-3);font-size:11.5px;margin-top:2px}
+
+/* Toast */
+.toast-wrap{position:fixed;right:20px;bottom:20px;z-index:50;display:flex;flex-direction:column;gap:8px;max-width:360px}
+.toast{display:flex;align-items:flex-start;gap:10px;padding:11px 14px;border-radius:12px;background:#172338;border:1px solid var(--border-strong);box-shadow:0 12px 32px rgba(0,0,0,.38);font-size:13.5px;color:var(--text);animation:slideIn .2s ease}
+.toast.ok{border-color:rgba(34,197,94,.4)}
+.toast.err{border-color:rgba(244,63,94,.45)}
+@keyframes slideIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* Responsive */
+@media(max-width:880px){
+  .layout{grid-template-columns:1fr;margin-top:16px}
+  .sidebar{position:static}
+}
+@media(max-width:480px){
+  .topbar-inner{padding:10px 14px}
+  .layout{padding:0 12px;gap:14px}
+  .card,.tweet-card{padding:14px}
+  .reply-item.nested{margin-left:14px}
+}
 </style>
-<main>
-<h1>Solidity · Demo tương tác</h1>
-<p>Gọi hợp đồng trong Exercises trên blockchain Ganache cục bộ.</p>
-<div class="workspace">
-<div class="controls">
-<section>
-<h2>Bài 4 · Calculator</h2>
-<label for="op">Phép toán</label>
-<select id="op"><option value="add">Cộng</option><option value="subtract">Trừ</option><option value="multiply">Nhân</option></select>
-<label for="amount">Số nhập</label><input id="amount" type="number" min="0" step="1" value="10">
-<button onclick="run('calc',{operation:el('op').value,amount:el('amount').value})">Gọi hàm</button>
-<label>Kết quả đang lưu</label><div class="result" id="result">…</div>
-</section>
-<section>
-<h2>Bài 28 · Twitter</h2>
-<label for="wallet">Ví thực hiện</label><select id="wallet"><option value="0">Ví A</option><option value="1">Ví B</option></select>
-<small id="address"></small>
-<label for="name">Tên hiển thị</label><input id="name" placeholder="Nhập tên hiển thị">
-<label for="bio">Tiểu sử</label><input id="bio" placeholder="Nhập tiểu sử">
-<button onclick="run('profile',{name:el('name').value,bio:el('bio').value})">Tạo / cập nhật hồ sơ</button>
-<label for="content">Nội dung tweet</label><input id="content" value="Xin chào blockchain">
-<button onclick="run('tweet',{content:el('content').value})">Đăng tweet</button>
-<label for="id">ID tweet của ví còn lại</label><input id="id" type="number" min="0" value="0">
-<button onclick="run('like',{id:el('id').value})">Thích tweet</button>
-<button onclick="run('unlike',{id:el('id').value})">Bỏ thích</button>
-<label for="reply">Nội dung trả lời tweet của ví còn lại</label><input id="reply" value="Cảm ơn bạn!">
-<small id="replyTarget">Đang trả lời tweet của ví còn lại.</small>
-<button onclick="sendReply()">Gửi Reply</button>
-<button id="cancelTarget" hidden onclick="clearTarget()">Hủy chọn phản hồi</button>
-</section>
-</div>
-<aside class="monitor" aria-label="Kết quả demo">
-<section><h2>Trạng thái Twitter</h2><div class="grid"><div><h3>Ví A</h3><div id="profile0"></div><div id="tweets0"></div></div><div><h3>Ví B</h3><div id="profile1"></div><div id="tweets1"></div></div></div></section>
-<section><h2>Phản hồi giao dịch</h2><pre id="log" aria-live="polite">Đang kết nối…</pre></section>
-</aside>
-</div>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg>
+      </div>
+      <div class="brand-text">
+        <span class="brand-title">Twitter · Demo Blockchain</span>
+        <span class="brand-sub">Smart contract Profile &amp; Twitter (Bài 28)</span>
+      </div>
+    </div>
+    <div class="net-pill" id="netPill">
+      <span class="dot loading" id="netDot"></span>
+      <span id="netText">Đang kết nối Ganache…</span>
+    </div>
+  </div>
+</header>
+
+<main class="layout">
+  <aside class="sidebar">
+    <section class="card" id="profileCard">
+      <div class="card-head">
+        <h2 class="card-title">Ví đang dùng</h2>
+        <span class="badge warn" id="regBadge">Chưa đăng ký</span>
+      </div>
+
+      <div class="wallet-switch" role="group" aria-label="Chọn ví">
+        <button type="button" class="wallet-btn active" id="walletBtn0" onclick="switchWallet(0)">
+          <span class="avatar sm a" id="wAvatar0">A</span>
+          <span class="wallet-btn-info">
+            <span class="wallet-btn-name" id="wName0">Ví A</span>
+            <span class="wallet-btn-sub" id="wSub0">Chưa đăng ký</span>
+          </span>
+        </button>
+        <button type="button" class="wallet-btn" id="walletBtn1" onclick="switchWallet(1)">
+          <span class="avatar sm b" id="wAvatar1">B</span>
+          <span class="wallet-btn-info">
+            <span class="wallet-btn-name" id="wName1">Ví B</span>
+            <span class="wallet-btn-sub" id="wSub1">Chưa đăng ký</span>
+          </span>
+        </button>
+      </div>
+
+      <div class="addr-row">
+        <span class="addr-text" id="address">…</span>
+        <button type="button" class="btn-ghost" onclick="copyAddress()" title="Sao chép địa chỉ ví">Sao chép</button>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-val" id="statTweets">0</div>
+          <div class="stat-lbl">Tweet đã đăng</div>
+        </div>
+        <div class="stat">
+          <div class="stat-val" id="statLikes">0</div>
+          <div class="stat-lbl">Tổng lượt thích</div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="name">Tên hiển thị</label>
+        <input id="name" type="text" placeholder="Ví dụ: An Nguyen">
+      </div>
+      <div class="field">
+        <label for="bio">Tiểu sử</label>
+        <input id="bio" type="text" placeholder="Ví dụ: Sinh viên Blockchain">
+      </div>
+      <button type="button" class="btn btn-primary btn-full" id="saveProfileBtn" onclick="saveProfile()">Tạo hồ sơ</button>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">Nhật ký giao dịch</h2>
+        <button type="button" class="btn-ghost" onclick="clearLogs()">Xóa</button>
+      </div>
+      <div class="log-list" id="logList" aria-live="polite">
+        <div class="log-item"><span class="log-body"><span class="log-meta">Đang kết nối tới blockchain Ganache cục bộ…</span></span></div>
+      </div>
+    </section>
+  </aside>
+
+  <div class="main-col">
+    <section class="card">
+      <div class="notice" id="unregNotice" hidden>
+        <span>⚠️</span>
+        <span>Ví này chưa có hồ sơ. Hãy tạo hồ sơ ở bên trái trước khi đăng tweet, thích hoặc trả lời (bấm thử vẫn được để xem contract revert lỗi).</span>
+      </div>
+      <div class="composer-wrap">
+        <div class="avatar lg a" id="composerAvatar">A</div>
+        <div class="composer-body">
+          <textarea id="tweetInput" placeholder="Bạn đang nghĩ gì trên blockchain?" oninput="updateComposerCount()" onkeydown="handleTweetKey(event)"></textarea>
+          <div class="composer-foot">
+            <div class="byte-info" id="tweetBytesWrap">
+              <span class="byte-ring" id="tweetRing"></span>
+              <span id="tweetBytes">0 / 280 byte</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px">
+              <span class="brand-sub">Ctrl + Enter để đăng</span>
+              <button type="button" class="btn btn-primary" id="postTweetBtn" onclick="postTweet()">Đăng tweet</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="feed-head">
+      <div class="tabs" role="tablist" aria-label="Lọc bài viết">
+        <button type="button" class="tab active" id="tabAll" onclick="setFilter('all')">Tất cả (<span id="countAll">0</span>)</button>
+        <button type="button" class="tab" id="tab0" onclick="setFilter(0)">Ví A (<span id="count0">0</span>)</button>
+        <button type="button" class="tab" id="tab1" onclick="setFilter(1)">Ví B (<span id="count1">0</span>)</button>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" onclick="refreshState()">Làm mới</button>
+    </div>
+
+    <div class="feed" id="feed"></div>
+  </div>
 </main>
+
+<div class="toast-wrap" id="toastWrap" aria-live="polite"></div>
+
 <script>
-const el=id=>document.getElementById(id);
-let selectedReply = null;
-function clearTarget(){
- selectedReply=null;
- el('replyTarget').textContent='Đang trả lời tweet của ví còn lại.';
- el('cancelTarget').hidden=true;
+const el = id => document.getElementById(id);
+const encoder = new TextEncoder();
+
+let state = null;
+let activeWallet = 0;
+let feedFilter = 'all';
+let busy = false;
+let activeReply = null; // { targetWallet, tweetId, parentId: number|null, label: string }
+const logs = [];
+
+const ACTION_LABELS = {
+  profile: 'Cập nhật hồ sơ',
+  tweet: 'Đăng tweet',
+  like: 'Thích tweet',
+  unlike: 'Bỏ thích tweet',
+  reply: 'Gửi phản hồi',
+  replyNested: 'Trả lời phản hồi'
+};
+
+function utf8Bytes(str){
+  return encoder.encode(str || '').length;
 }
-function selectReply(walletIndex,tweetId,reply){
- selectedReply={targetWallet:walletIndex,id:tweetId,parentId:reply.index};
- const authorIndex=last.wallets.findIndex(w=>w.toLowerCase()===reply.author.toLowerCase());
- if(authorIndex>=0) el('wallet').value=String(1-authorIndex);
- render(last);
- syncProfileInputs(last);
- el('replyTarget').textContent='Đang trả lời phản hồi #'+reply.index+': '+reply.content;
- el('cancelTarget').hidden=false;
- el('reply').focus();
+
+function shortAddr(addr){
+  if(!addr) return '…';
+  return addr.slice(0, 6) + '…' + addr.slice(-4);
 }
-async function sendReply(){
- const content=el('reply').value;
- if(selectedReply) await run('replyNested',{...selectedReply,content});
- else await run('reply',{id:el('id').value,content});
+
+function initialFor(walletIdx){
+  const name = state?.profiles?.[walletIdx]?.name?.trim();
+  if(name) return name.charAt(0).toUpperCase();
+  return walletIdx === 0 ? 'A' : 'B';
 }
-function render(s){
- el('result').textContent=s.result;
- el('address').textContent=s.wallets[Number(el('wallet').value)];
- for(let i=0;i<2;i++){
-  el('profile'+i).textContent=s.profiles[i].name ? s.profiles[i].name+' · '+s.profiles[i].bio : 'Chưa đăng ký';
-  const target=el('tweets'+i);target.replaceChildren();
-  for(const t of s.tweets[i]){const row=document.createElement('div');row.className='tweet';row.textContent='#'+t.id+' '+t.content+' · Likes: '+t.likes;target.append(row);
-   for(const r of t.replies){const reply=document.createElement('div');reply.className='tweet';reply.textContent='↳ '+(r.isNested ? '[trả lời #'+r.parentId+'] ' : '')+r.content+' · '+r.author.slice(0,8);
-    const button=document.createElement('button');button.textContent='Trả lời dòng này';
-    button.onclick=()=>selectReply(i,t.id,r);reply.append(document.createElement('br'),button);target.append(reply);}
+
+function walletLabel(walletIdx){
+  const name = state?.profiles?.[walletIdx]?.name?.trim();
+  return name || (walletIdx === 0 ? 'Ví A' : 'Ví B');
+}
+
+function walletIndexByAddr(addr){
+  if(!state || !addr) return -1;
+  return state.wallets.findIndex(w => w.toLowerCase() === addr.toLowerCase());
+}
+
+function formatTime(unixSec){
+  if(!unixSec) return '';
+  const d = new Date(unixSec * 1000);
+  return d.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+}
+
+function maxLen(){
+  return state?.maxTweetLength || 280;
+}
+
+function showToast(msg, type = 'ok'){
+  const t = document.createElement('div');
+  t.className = 'toast ' + type;
+  const icon = document.createElement('span');
+  icon.textContent = type === 'ok' ? '✓' : '✕';
+  icon.style.color = type === 'ok' ? '#4ade80' : '#fb7185';
+  icon.style.fontWeight = '700';
+  const text = document.createElement('span');
+  text.textContent = msg;
+  t.append(icon, text);
+  el('toastWrap').append(t);
+  setTimeout(() => t.remove(), type === 'err' ? 5600 : 3400);
+}
+
+function highlightProfileCard(){
+  const card = el('profileCard');
+  card.classList.add('attention');
+  el('name').focus();
+  setTimeout(() => card.classList.remove('attention'), 2200);
+}
+
+function pushLog(kind, title, detail){
+  logs.unshift({ kind, title, detail, time: new Date().toLocaleTimeString('vi-VN') });
+  if(logs.length > 20) logs.pop();
+  renderLogs();
+}
+
+function clearLogs(){
+  logs.length = 0;
+  renderLogs();
+}
+
+function renderLogs(){
+  const box = el('logList');
+  box.replaceChildren();
+  if(!logs.length){
+    const empty = document.createElement('div');
+    empty.className = 'log-item';
+    empty.textContent = 'Chưa có giao dịch nào.';
+    box.append(empty);
+    return;
   }
- }
+  for(const item of logs){
+    const row = document.createElement('div');
+    row.className = 'log-item ' + item.kind;
+    const icon = document.createElement('span');
+    icon.className = 'log-icon';
+    icon.textContent = item.kind === 'ok' ? '✓' : '✕';
+    const body = document.createElement('div');
+    body.className = 'log-body';
+    const t = document.createElement('div');
+    t.textContent = item.title;
+    const meta = document.createElement('div');
+    meta.className = 'log-meta';
+    meta.textContent = item.detail ? item.detail + ' · ' + item.time : item.time;
+    body.append(t, meta);
+    row.append(icon, body);
+    box.append(row);
+  }
 }
-function syncProfileInputs(s){
- const profile=s.profiles[Number(el('wallet').value)];
- el('name').value=profile.name || '';
- el('bio').value=profile.bio || '';
+
+function updateByteMeter(text, textEl, wrapEl, ringEl){
+  const bytes = utf8Bytes(text);
+  const limit = maxLen();
+  const pct = Math.min(100, Math.round((bytes / limit) * 100));
+  textEl.textContent = bytes + ' / ' + limit + ' byte';
+  wrapEl.className = 'byte-info' + (bytes > limit ? ' over' : '');
+  ringEl.style.setProperty('--pct', String(pct));
+  ringEl.className = 'byte-ring' + (bytes > limit ? ' over' : bytes > limit * 0.85 ? ' warn' : '');
+  return bytes;
 }
-let last;
-el('wallet').onchange=()=>{if(last){render(last);syncProfileInputs(last);}};
-async function run(action,data={}){
- const actingWallet=Number(el('wallet').value);
- const buttons=[...document.querySelectorAll('button')];buttons.forEach(b=>b.disabled=true);
- try{
-  const response=await fetch('/api',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,wallet:Number(el('wallet').value),...data})});
-  const s=await response.json();
-  if(s.version!==2) throw Error('Máy chủ demo đang dùng phiên bản cũ. Nhấn Ctrl+C trong PowerShell, chạy lại npm.cmd run demo:web rồi Ctrl+F5.');
-  if(!response.ok)throw Error(s.error);
-  const firstLoad=!last;
-  last=s;render(s);
-  if(firstLoad || (action==='profile' && actingWallet===Number(el('wallet').value))) syncProfileInputs(s);
-  if(action==='replyNested') clearTarget();
-  el('log').textContent=s.block ? 'Thành công · '+action+' · Block '+s.block+'\nKết quả Calculator: '+s.result : 'Đã kết nối blockchain.';
- }catch(e){el('log').textContent='Thông báo demo\n'+e.message;}
- finally{buttons.forEach(b=>b.disabled=false);}
+
+function updateComposerCount(){
+  updateByteMeter(el('tweetInput').value, el('tweetBytes'), el('tweetBytesWrap'), el('tweetRing'));
 }
+
+function syncProfileInputs(){
+  if(!state) return;
+  const p = state.profiles[activeWallet];
+  el('name').value = p.name || '';
+  el('bio').value = p.bio || '';
+}
+
+function setBusy(flag){
+  busy = flag;
+  document.querySelectorAll('button').forEach(b => {
+    if(b.classList.contains('tab') || b.classList.contains('btn-ghost')) return;
+    b.disabled = flag;
+  });
+}
+
+function switchWallet(idx){
+  activeWallet = idx;
+  if(state){
+    syncProfileInputs();
+    renderAll();
+  }
+}
+
+function setFilter(f){
+  feedFilter = f;
+  el('tabAll').classList.toggle('active', f === 'all');
+  el('tab0').classList.toggle('active', f === 0);
+  el('tab1').classList.toggle('active', f === 1);
+  renderFeed();
+}
+
+async function copyAddress(){
+  if(!state) return;
+  try{
+    await navigator.clipboard.writeText(state.wallets[activeWallet]);
+    showToast('Đã sao chép địa chỉ ví ' + (activeWallet === 0 ? 'A' : 'B'));
+  }catch{
+    showToast('Không thể sao chép tự động, hãy chọn thủ công.', 'err');
+  }
+}
+
+function handleTweetKey(e){
+  if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){
+    e.preventDefault();
+    postTweet();
+  }
+}
+
+function saveProfile(){
+  run('profile', { name: el('name').value.trim(), bio: el('bio').value.trim() });
+}
+
+function postTweet(){
+  const content = el('tweetInput').value;
+  run('tweet', { content }, () => {
+    el('tweetInput').value = '';
+    updateComposerCount();
+  });
+}
+
+function refreshState(){
+  run('state');
+}
+
+function openReplyBox(targetWallet, tweetId, parentId, label){
+  if(activeReply && activeReply.targetWallet === targetWallet && activeReply.tweetId === tweetId && activeReply.parentId === parentId){
+    activeReply = null;
+  } else {
+    activeReply = { targetWallet, tweetId, parentId, label };
+  }
+  renderFeed();
+  if(activeReply){
+    const input = el('inlineReplyInput');
+    if(input) input.focus();
+  }
+}
+
+function submitInlineReply(){
+  if(!activeReply) return;
+  const input = el('inlineReplyInput');
+  const content = input ? input.value : '';
+  const { targetWallet, tweetId, parentId } = activeReply;
+  const action = parentId === null ? 'reply' : 'replyNested';
+  const payload = parentId === null
+    ? { targetWallet, id: tweetId, content }
+    : { targetWallet, id: tweetId, parentId, content };
+  run(action, payload, () => {
+    activeReply = null;
+  });
+}
+
+function renderSidebar(){
+  for(let i = 0; i < 2; i++){
+    const p = state.profiles[i];
+    el('walletBtn' + i).classList.toggle('active', activeWallet === i);
+    el('wAvatar' + i).textContent = initialFor(i);
+    el('wName' + i).textContent = p.name ? p.name : (i === 0 ? 'Ví A' : 'Ví B');
+    el('wSub' + i).textContent = p.name ? 'Ví ' + (i === 0 ? 'A' : 'B') : 'Chưa đăng ký';
+  }
+
+  const cur = state.profiles[activeWallet];
+  const isReg = Boolean(cur.name && cur.name.trim().length > 0);
+  el('regBadge').textContent = isReg ? 'Đã đăng ký' : 'Chưa đăng ký';
+  el('regBadge').className = 'badge ' + (isReg ? 'ok' : 'warn');
+  el('saveProfileBtn').textContent = isReg ? 'Cập nhật hồ sơ' : 'Tạo hồ sơ';
+  el('unregNotice').hidden = isReg;
+  el('address').textContent = state.wallets[activeWallet];
+
+  const myTweets = state.tweets[activeWallet];
+  const totalLikes = myTweets.reduce((sum, t) => sum + Number(t.likes), 0);
+  el('statTweets').textContent = String(myTweets.length);
+  el('statLikes').textContent = String(totalLikes);
+
+  const compAv = el('composerAvatar');
+  compAv.textContent = initialFor(activeWallet);
+  compAv.className = 'avatar lg ' + (activeWallet === 0 ? 'a' : 'b');
+
+  el('count0').textContent = String(state.tweets[0].length);
+  el('count1').textContent = String(state.tweets[1].length);
+  el('countAll').textContent = String(state.tweets[0].length + state.tweets[1].length);
+}
+
+function makeHeartSvg(filled){
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', filled ? 'currentColor' : 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', 'M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z');
+  svg.append(p);
+  return svg;
+}
+
+function makeReplySvg(){
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('fill', 'none');
+  svg.setAttribute('stroke', 'currentColor');
+  svg.setAttribute('stroke-width', '2');
+  svg.setAttribute('stroke-linecap', 'round');
+  svg.setAttribute('stroke-linejoin', 'round');
+  const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+  p.setAttribute('d', 'M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z');
+  svg.append(p);
+  return svg;
+}
+
+function renderInlineReplyForm(){
+  const wrap = document.createElement('div');
+  wrap.className = 'inline-reply-box';
+
+  const head = document.createElement('div');
+  head.className = 'inline-reply-target';
+  const lbl = document.createElement('span');
+  lbl.textContent = 'Trả lời ' + activeReply.label + ' bằng ' + walletLabel(activeWallet);
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.className = 'btn-ghost';
+  cancel.textContent = 'Hủy';
+  cancel.onclick = () => { activeReply = null; renderFeed(); };
+  head.append(lbl, cancel);
+
+  const ta = document.createElement('textarea');
+  ta.id = 'inlineReplyInput';
+  ta.placeholder = 'Nhập nội dung phản hồi…';
+
+  const foot = document.createElement('div');
+  foot.className = 'composer-foot';
+  const info = document.createElement('div');
+  info.className = 'byte-info';
+  const ring = document.createElement('span');
+  ring.className = 'byte-ring';
+  const txt = document.createElement('span');
+  txt.textContent = '0 / ' + maxLen() + ' byte';
+  info.append(ring, txt);
+
+  ta.oninput = () => updateByteMeter(ta.value, txt, info, ring);
+  ta.onkeydown = e => {
+    if((e.ctrlKey || e.metaKey) && e.key === 'Enter'){
+      e.preventDefault();
+      submitInlineReply();
+    }
+  };
+
+  const send = document.createElement('button');
+  send.type = 'button';
+  send.className = 'btn btn-primary btn-sm';
+  send.textContent = 'Gửi phản hồi';
+  send.disabled = busy;
+  send.onclick = submitInlineReply;
+
+  foot.append(info, send);
+  wrap.append(head, ta, foot);
+  return wrap;
+}
+
+function renderFeed(){
+  const feed = el('feed');
+  feed.replaceChildren();
+  if(!state) return;
+
+  const items = [];
+  for(let w = 0; w < 2; w++){
+    if(feedFilter !== 'all' && feedFilter !== w) continue;
+    for(const t of state.tweets[w]){
+      items.push({ walletIdx: w, tweet: t });
+    }
+  }
+  items.sort((a, b) => (b.tweet.timestamp - a.tweet.timestamp) || (Number(b.tweet.id) - Number(a.tweet.id)));
+
+  if(!items.length){
+    const empty = document.createElement('div');
+    empty.className = 'empty-state';
+    empty.append(makeReplySvg());
+    const h = document.createElement('h3');
+    h.textContent = 'Chưa có bài viết nào';
+    const p = document.createElement('p');
+    p.textContent = 'Tạo hồ sơ rồi đăng tweet đầu tiên của bạn lên blockchain Ganache.';
+    empty.append(h, p);
+    feed.append(empty);
+    return;
+  }
+
+  for(const { walletIdx, tweet } of items){
+    const card = document.createElement('article');
+    card.className = 'tweet-card';
+
+    const row = document.createElement('div');
+    row.className = 'tweet-row';
+
+    const av = document.createElement('div');
+    av.className = 'avatar ' + (walletIdx === 0 ? 'a' : 'b');
+    av.textContent = initialFor(walletIdx);
+
+    const main = document.createElement('div');
+    main.className = 'tweet-main';
+
+    const header = document.createElement('div');
+    header.className = 'tweet-header';
+    const authorGroup = document.createElement('div');
+    authorGroup.className = 'author-group';
+
+    const name = document.createElement('span');
+    name.className = 'author-name';
+    name.textContent = walletLabel(walletIdx);
+
+    const handle = document.createElement('span');
+    handle.className = 'handle';
+    handle.textContent = shortAddr(state.wallets[walletIdx]);
+
+    const idBadge = document.createElement('span');
+    idBadge.className = 'tweet-id';
+    idBadge.textContent = 'ID #' + tweet.id;
+
+    authorGroup.append(name, handle, idBadge);
+
+    const time = document.createElement('span');
+    time.className = 'tweet-time';
+    time.textContent = formatTime(tweet.timestamp);
+
+    header.append(authorGroup, time);
+
+    const content = document.createElement('div');
+    content.className = 'tweet-text';
+    content.textContent = tweet.content;
+
+    const actions = document.createElement('div');
+    actions.className = 'action-bar';
+
+    const hasLiked = Boolean(tweet.likedBy?.[activeWallet]);
+    const likeBtn = document.createElement('button');
+    likeBtn.type = 'button';
+    likeBtn.className = 'act-btn like' + (hasLiked ? ' liked' : '');
+    likeBtn.disabled = busy;
+    likeBtn.title = hasLiked ? 'Bỏ thích tweet này' : 'Thích tweet này';
+    likeBtn.append(makeHeartSvg(hasLiked), document.createTextNode(tweet.likes));
+    likeBtn.onclick = () => run(hasLiked ? 'unlike' : 'like', { targetWallet: walletIdx, id: tweet.id });
+
+    const isTweetReplyOpen = activeReply && activeReply.targetWallet === walletIdx && activeReply.tweetId === tweet.id && activeReply.parentId === null;
+    const replyBtn = document.createElement('button');
+    replyBtn.type = 'button';
+    replyBtn.className = 'act-btn reply-btn' + (isTweetReplyOpen ? ' open' : '');
+    replyBtn.disabled = busy;
+    replyBtn.append(makeReplySvg(), document.createTextNode(String(tweet.replies.length) + ' · Trả lời'));
+    replyBtn.onclick = () => openReplyBox(walletIdx, tweet.id, null, 'tweet #' + tweet.id + ' của ' + walletLabel(walletIdx));
+
+    actions.append(likeBtn, replyBtn);
+    main.append(header, content, actions);
+
+    if(isTweetReplyOpen){
+      main.append(renderInlineReplyForm());
+    }
+
+    if(tweet.replies.length){
+      const repliesBox = document.createElement('div');
+      repliesBox.className = 'replies';
+
+      for(const r of tweet.replies){
+        const rIdx = walletIndexByAddr(r.author);
+        const rItem = document.createElement('div');
+        rItem.className = 'reply-item' + (r.isNested ? ' nested' : '');
+
+        const rAv = document.createElement('div');
+        rAv.className = 'avatar sm ' + (rIdx === 1 ? 'b' : 'a');
+        rAv.textContent = rIdx >= 0 ? initialFor(rIdx) : '?';
+
+        const rBody = document.createElement('div');
+        rBody.className = 'reply-content';
+
+        const rHead = document.createElement('div');
+        rHead.className = 'reply-head';
+        const rName = document.createElement('strong');
+        rName.textContent = rIdx >= 0 ? walletLabel(rIdx) : shortAddr(r.author);
+        const rAddr = document.createElement('span');
+        rAddr.className = 'handle';
+        rAddr.textContent = '#' + r.index + ' · ' + shortAddr(r.author);
+        rHead.append(rName, rAddr);
+        if(r.isNested){
+          const tag = document.createElement('span');
+          tag.className = 'reply-tag';
+          tag.textContent = '↳ trả lời #' + r.parentId;
+          rHead.append(tag);
+        }
+        const rTime = document.createElement('span');
+        rTime.className = 'tweet-time';
+        rTime.textContent = formatTime(r.timestamp);
+        rHead.append(rTime);
+
+        const rText = document.createElement('div');
+        rText.className = 'reply-text';
+        rText.textContent = r.content;
+
+        const rAction = document.createElement('button');
+        rAction.type = 'button';
+        rAction.className = 'btn-ghost';
+        rAction.textContent = 'Trả lời';
+        rAction.onclick = () => openReplyBox(walletIdx, tweet.id, r.index, 'phản hồi #' + r.index);
+
+        rBody.append(rHead, rText, rAction);
+
+        const isNestedOpen = activeReply && activeReply.targetWallet === walletIdx && activeReply.tweetId === tweet.id && activeReply.parentId === r.index;
+        if(isNestedOpen){
+          rBody.append(renderInlineReplyForm());
+        }
+
+        rItem.append(rAv, rBody);
+        repliesBox.append(rItem);
+      }
+
+      main.append(repliesBox);
+    }
+
+    row.append(av, main);
+    card.append(row);
+    feed.append(card);
+  }
+}
+
+function renderAll(){
+  renderSidebar();
+  renderFeed();
+  updateComposerCount();
+  el('netDot').className = 'dot';
+  el('netText').textContent = 'Ganache · Block #' + (state.blockNumber ?? 0);
+}
+
+async function run(action, data = {}, onSuccess){
+  const actingWallet = activeWallet;
+  setBusy(true);
+  if(action === 'state'){
+    el('netDot').className = 'dot loading';
+    el('netText').textContent = 'Đang đồng bộ…';
+  }
+  try{
+    const response = await fetch('/api', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action, wallet: actingWallet, ...data })
+    });
+    const s = await response.json();
+    if(s.version !== 2){
+      throw Error('Máy chủ demo đang dùng phiên bản cũ. Hãy tắt và chạy lại START.bat hoặc npm.cmd run demo:web.');
+    }
+    if(!response.ok){
+      const err = Error(s.error || 'Giao dịch thất bại');
+      err.code = s.code || '';
+      throw err;
+    }
+    const firstLoad = !state;
+    state = s;
+    if(onSuccess) onSuccess();
+    renderAll();
+    if(firstLoad || (action === 'profile' && actingWallet === activeWallet)){
+      syncProfileInputs();
+    }
+    if(action === 'state'){
+      if(firstLoad) pushLog('ok', 'Đã kết nối Ganache', 'Sẵn sàng · Block #' + (s.blockNumber ?? 0));
+    } else {
+      const label = (ACTION_LABELS[action] || action) + ' (' + walletLabel(actingWallet) + ')';
+      pushLog('ok', label, 'Block #' + (s.block ?? s.blockNumber ?? 0));
+      showToast(label + ' · Block #' + (s.block ?? 0), 'ok');
+    }
+  }catch(e){
+    const msg = e.message || String(e);
+    if(!state){
+      el('netDot').className = 'dot err';
+      el('netText').textContent = 'Mất kết nối';
+    } else {
+      el('netDot').className = 'dot';
+    }
+    if(e.code === 'USER_NOT_REGISTERED' || msg.includes('USER NOT REGISTERED') || e.code === 'EMPTY_DISPLAY_NAME'){
+      highlightProfileCard();
+    }
+    pushLog('err', 'Lỗi · ' + (ACTION_LABELS[action] || action), msg);
+    showToast(msg, 'err');
+  }finally{
+    setBusy(false);
+  }
+}
+
 run('state');
 </script>
 </html>
-
